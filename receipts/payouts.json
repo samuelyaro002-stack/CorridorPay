@@ -83,5 +83,53 @@
         "celoscan": "https://celoscan.io/tx/0x425abac867382a7f8bd7210a7cef4f4988883c976c1562a04653a9a9e7dd8b85"
       }
     }
+  },
+  {
+    "at": "2026-11-28T21:35:12.280Z",
+    "via": "web",
+    "payer": "0x1613E23AD93b7dD91AB23812ce29Ba97547a2341",
+    "recipient": "3 recipients",
+    "tag": "celo_046f6be4dc48",
+    "usdtSpent": "1.5",
+    "cngnPaid": "2162.351434",
+    "tx": {
+      "approval": {
+        "hash": "0x26f77830aa2a2d40cc8486644476b210db29a200e07654e6a3e11616aa81aa38",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0x26f77830aa2a2d40cc8486644476b210db29a200e07654e6a3e11616aa81aa38"
+      },
+      "swap": {
+        "hash": "0x3137d40bfcd362af613c0c6d781edb08e4cfb00098a7a1879b1562c8f2ee5d1c",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0x3137d40bfcd362af613c0c6d781edb08e4cfb00098a7a1879b1562c8f2ee5d1c"
+      }
+    },
+    "payouts": [
+      {
+        "to": "0x1C47Cb8C4aeD28fBb89bC9e918E881D43B73e77A",
+        "usdt": "0.5",
+        "cngn": "720.783811",
+        "hash": "0xe98b06b20d4892bdd0ae480eb212d43535f8e427a131b3a3fdca0ab02e99d9ea",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0xe98b06b20d4892bdd0ae480eb212d43535f8e427a131b3a3fdca0ab02e99d9ea"
+      },
+      {
+        "to": "0x8634b2BAe76EF688694641Bb779e921B8a6d5471",
+        "usdt": "0.5",
+        "cngn": "720.783811",
+        "hash": "0xce980ad3f67865a9f917cbbc8611a7bb0305f7007387073af8429774221c387f",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0xce980ad3f67865a9f917cbbc8611a7bb0305f7007387073af8429774221c387f"
+      },
+      {
+        "to": "0x91a1F1d9CA6f8649A907Fd5EcCf886E46CbCEf32",
+        "usdt": "0.5",
+        "cngn": "720.783812",
+        "hash": "0xead8b1f74240a95c118c5b7b5b79a121d7ace370cf14f74d580835c17e338256",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0xead8b1f74240a95c118c5b7b5b79a121d7ace370cf14f74d580835c17e338256"
+      }
+    ],
+    "note": "First batch payment through the pay page: ONE approve and ONE swap on Textile FX, then three separate cNGN transfers (0.5 USD₮ each). A builder self-test to three wallets the builder chose for the test, not outside users. Builder-funded (USD₮ and gas), no sponsored gas. The page's own onchain check reported all five transactions tagged. The three shares add up exactly to the cNGN the swap delivered."
   }
 ]
