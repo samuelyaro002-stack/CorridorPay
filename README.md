@@ -80,4 +80,4 @@ A non-custodial page where anyone connects a wallet and pays **one person or sev
 - **Wallets:** the page lists every installed wallet (EIP-6963) instead of taking whichever owns `window.ethereum`.
 - Source: `web/pay.mjs`. Build with `npm run build:web` (bundles into `docs/pay.js`, committed so GitHub Pages can serve it).
 - Browser test with a simulated wallet and simulated Textile, `node scripts/e2e-pay.mjs`: single and batch payments, tags on every transaction, the relay fallback, a rejected swap, a failure halfway then continuing, resuming after reload, the large-payment confirmation, and the wallet list. It does not touch the network or move money.
-- **Status:** one live payment through the page has worked (builder-funded). Batch payments are so far tested only in simulation. Live runs are recorded in `receipts/payouts.json` with `"via": "web"`.
+- **Status:** one live payment through the page has worked (28 Nov 2026: 2 USD₮ to 2,882.5363 cNGN, a builder self-test between two of the builder's own wallets; see `receipts/payouts.json`). Batch payments are so far tested only in simulation. Live runs are recorded in `receipts/payouts.json` with `"via": "web"`.

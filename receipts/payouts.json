@@ -56,5 +56,32 @@
         "celoscan": "https://celoscan.io/tx/0x41cf2dcd1aecf4eac4c5119cf4e50e3a7f738ef989573ccb62f96c057817788f"
       }
     }
+  },
+  {
+    "at": "2026-11-28T21:07:00Z",
+    "via": "web",
+    "payer": "0x1613E23AD93b7dD91AB23812ce29Ba97547a2341",
+    "recipient": "0x1C47Cb8C4aeD28fBb89bC9e918E881D43B73e77A",
+    "tag": "celo_046f6be4dc48",
+    "usdtSpent": "2.000000",
+    "cngnPaid": "2882.5363",
+    "note": "First payment made through the public pay page (docs/pay.html) with a connected wallet. A builder self-test, not an outside user: the builder's entry wallet paid 2 USD₮ and the cNGN went to another wallet the builder controls. Builder-funded (USD₮ and gas), no sponsored gas. The page's own onchain check reported all three transactions tagged. cngnPaid is the figure shown on the page, rounded to 4 decimals; the exact amount is in the Celoscan transfer.",
+    "tx": {
+      "approval": {
+        "hash": "0xcd567ec446a1bf43bfb0cb45eda21f2ed3ea918c752710b5302ef264524bbaa3",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0xcd567ec446a1bf43bfb0cb45eda21f2ed3ea918c752710b5302ef264524bbaa3"
+      },
+      "swap": {
+        "hash": "0x17c88efecda477c16b6f2ff483036a6d33624e67c6079cdd00f1ac7a4edd5d25",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0x17c88efecda477c16b6f2ff483036a6d33624e67c6079cdd00f1ac7a4edd5d25"
+      },
+      "payout": {
+        "hash": "0x425abac867382a7f8bd7210a7cef4f4988883c976c1562a04653a9a9e7dd8b85",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0x425abac867382a7f8bd7210a7cef4f4988883c976c1562a04653a9a9e7dd8b85"
+      }
+    }
   }
 ]
