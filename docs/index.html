@@ -106,7 +106,7 @@ x-self-agent-* headers (Self ID)
     <li><b>Funding:</b> both payouts were funded by the builder with their own USD₮ and gas. No sponsored gas.</li>
     <li><b>Recipient:</b> the first payout went to a speaker from an earlier community event, who confirmed the cNGN arrived. The second went to Emmanuel, PR group admin, whom the builder owed for PR work in his group; he consented to be named and confirmed the wallet and receipt.</li>
     <li><b>Desk:</b> the second payout ran through the live desk: a Self-verified agent (ID 233) paid a 0.02 USD₮ x402 fee, and the desk approved, swapped on Textile FX and paid out, all tagged. The desk's sanctions gate requires the two name-based OFAC checks (see README).</li>
-    <li><b>Not done yet:</b> payouts from other teams; a self-serve interface for teams. We would rather say so than imply otherwise.</li>
+    <li><b>Pay page:</b> a wallet-connect page lets anyone pay one person or several people from one swap. A first live payment through it worked (builder-funded). Paying several people in one batch has so far been tested only with a simulated wallet, not yet with real money. Payers other than the builder are not yet recorded. We would rather say so than imply otherwise.</li>
   </ul>
 
   <footer>
@@ -122,9 +122,13 @@ x-self-agent-* headers (Self ID)
   function safeUrl(u){ return /^https:\/\/celoscan\.io\/tx\/0x[0-9a-fA-F]{64}$/.test(u) ? u : "#"; }
   function render(list){
     var rows = list.map(function(r){
-      var links = Object.keys(r.tx || {}).map(function(k){ return '<a href="' + safeUrl(r.tx[k].celoscan) + '">' + esc(k) + '</a>'; }).join(" · ");
+      var parts = Object.keys(r.tx || {}).map(function(k){ return '<a href="' + safeUrl(r.tx[k].celoscan) + '">' + esc(k) + '</a>'; });
+      if (!(r.tx && r.tx.payout) && Array.isArray(r.payouts)) r.payouts.forEach(function(p, i){ parts.push('<a href="' + safeUrl(p.celoscan) + '">pay ' + (i + 1) + '</a>'); });
+      var links = parts.join(" · ");
       var d = new Date(r.at); var date = isNaN(d) ? "" : d.toISOString().slice(0,10);
-      return '<tr><td>' + esc(date) + '</td><td>' + esc(r.cngnPaid) + ' cNGN<br><span class="note">from ' + esc(r.usdtSpent) + ' USD₮</span></td><td><code>' + esc(short(r.recipient)) + '</code></td><td>' + links + '</td></tr>';
+      var who = /^0x/.test(String(r.recipient)) ? '<code>' + esc(short(r.recipient)) + '</code>' : esc(r.recipient);
+      var via = r.via === "web" ? '<br><span class="note">via the pay page</span>' : "";
+      return '<tr><td>' + esc(date) + '</td><td>' + esc(r.cngnPaid) + ' cNGN<br><span class="note">from ' + esc(r.usdtSpent) + ' USD₮</span></td><td>' + who + via + '</td><td>' + links + '</td></tr>';
     }).join("");
     document.getElementById("rows").innerHTML = rows || '<tr><td colspan="4">No payouts recorded yet.</td></tr>';
   }
