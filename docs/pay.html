@@ -45,6 +45,8 @@
   .note { color:var(--mute); font-size:.88rem; }
   .small { font-size:.85rem; }
   #rSummary { overflow-wrap:anywhere; }
+  button.wallet { display:flex; align-items:center; gap:10px; background:var(--bg); color:var(--ink); border:1px solid var(--line); margin-top:8px; text-align:left; }
+  button.wallet img { border-radius:6px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -56,8 +58,9 @@
 
   <div class="card">
     <button id="connect" style="margin-top:0">Connect wallet</button>
+    <div id="picker" hidden></div>
     <div id="walletBox" hidden>
-      <div class="small note">Connected: <b id="who"></b></div>
+      <div class="small note">Connected: <b id="who"></b> · <a href="#" id="switchWallet" onclick="return false">use a different wallet</a></div>
       <div class="bal"><div><b id="balUsdt">…</b>USD₮</div><div><b id="balCngn">…</b>cNGN</div><div><b id="balCelo">…</b>CELO (gas)</div></div>
     </div>
     <p id="walletMsg" class="msg" hidden></p>

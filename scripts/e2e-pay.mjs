@@ -53,6 +53,7 @@ const walletMock = `(() => {
       default: return null;
     }
   }};
+  window.__mockProvider = window.ethereum;
 })();`;
 
 const rfqBody = (expiresAt) => ({ data: { status: "quoted", rfqId: "rfq_abc123456", claimToken: "claim-xyz",
@@ -63,10 +64,10 @@ const browser = await chromium.launch();
 let failed = 0;
 const ok = (c, m) => { console.log(`${c ? "PASS" : "FAIL"}  ${m}`); if (!c) failed++; };
 
-async function scenario(name, { blockDirect = false, rejectSwap = false }, check) {
+async function scenario(name, { blockDirect = false, rejectSwap = false, extraInit = "" }, check) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 1 }); const page = await ctx.newPage();
   const calls = []; page.on("pageerror", (e) => calls.push("PAGEERROR " + e.message));
-  await page.addInitScript(`window.__rejectSwapOnce=${rejectSwap};` + walletMock);
+  await page.addInitScript(`window.__rejectSwapOnce=${rejectSwap};` + walletMock + extraInit);
   await page.route("https://api.textilecredit.com/**", (r) => { calls.push("direct " + r.request().url()); return blockDirect ? r.abort() : r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rfqBody(Date.now() + 60000)) }); });
   await page.route("https://corridorpay-desk.onrender.com/relay/**", (r) => { calls.push("relay " + r.request().url()); return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(rfqBody(Date.now() + 60000)) }); });
   await page.goto(url);
@@ -74,7 +75,7 @@ async function scenario(name, { blockDirect = false, rejectSwap = false }, check
   await check(page, calls);
   await ctx.close();
 }
-const quote = async (p) => { await p.click("#connect"); await p.waitForSelector("#form:not([hidden])"); await p.fill("#to", TO); await p.fill("#amount", "4"); await p.click("#getQuote"); await p.waitForSelector("#quote:not([hidden])", { timeout: 10000 }); };
+const quote = async (p) => { await p.click("#connect"); await p.click("button.wallet"); await p.waitForSelector("#form:not([hidden])"); await p.fill("#to", TO); await p.fill("#amount", "4"); await p.click("#getQuote"); await p.waitForSelector("#quote:not([hidden])", { timeout: 10000 }); };
 
 await scenario("happy path", {}, async (p, calls) => {
   await quote(p);
@@ -109,13 +110,33 @@ await scenario("user rejects the swap, then retries", { rejectSwap: true }, asyn
 });
 
 await scenario("bad input is refused before anything is signed", {}, async (p) => {
-  await p.click("#connect"); await p.waitForSelector("#form:not([hidden])");
+  await p.click("#connect"); await p.click("button.wallet"); await p.waitForSelector("#form:not([hidden])");
   await p.fill("#to", "0x123"); await p.fill("#amount", "4"); await p.click("#getQuote");
   ok(!(await p.isHidden("#formMsg")), "bad address gives a message");
   await p.fill("#to", USER); await p.click("#getQuote");
   ok((await p.textContent("#formMsg")).toLowerCase().includes("itself") || !(await p.isHidden("#formMsg")), "paying yourself is refused");
   await p.fill("#to", TO); await p.fill("#amount", "99"); await p.click("#getQuote");
   ok((await p.textContent("#formMsg")).includes("safety cap"), "amount over the cap is refused");
+});
+
+const decoyInit = `(() => {
+  const decoy = { on(){}, async request(){ window.__decoyUsed = true; throw new Error("the default wallet was used"); } };
+  const real = window.__mockProvider; window.ethereum = decoy;
+  const announce = () => { for (const [uuid, name, provider] of [["d1", "Binance Wallet", decoy], ["t1", "Test Wallet", real]]) window.dispatchEvent(new CustomEvent("eip6963:announceProvider", { detail: Object.freeze({ info: { uuid, name, icon: "", rdns: "test." + uuid }, provider }) })); };
+  window.addEventListener("eip6963:requestProvider", announce);
+})();`;
+await scenario("a default wallet owns window.ethereum, but the user can pick another", { extraInit: decoyInit }, async (p) => {
+  await p.click("#connect"); await p.waitForSelector("button.wallet");
+  const names = await p.$$eval("button.wallet", (bs) => bs.map((b) => b.textContent.trim()));
+  ok(names.includes("Binance Wallet") && names.includes("Test Wallet"), `both wallets are offered (${names.join(", ")})`);
+  await p.click("button.wallet:has-text('Test Wallet')"); await p.waitForSelector("#form:not([hidden])");
+  ok(!(await p.evaluate(() => window.__decoyUsed)), "the default wallet was never touched");
+  ok((await p.textContent("#who")).startsWith("0x1111"), "connected with the chosen wallet");
+});
+
+await scenario("no wallet at all gives a clear message", { extraInit: "delete window.ethereum;" }, async (p) => {
+  await p.click("#connect"); await p.waitForSelector("#walletMsg:not([hidden])", { timeout: 5000 }).catch(() => {});
+  ok((await p.textContent("#walletMsg")).includes("No wallet found"), "says no wallet was found");
 });
 
 await browser.close(); srv.close();

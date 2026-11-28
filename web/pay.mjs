@@ -62,24 +62,53 @@ async function refreshBalances() {
   return { usdt: u, celo: g };
 }
 
-async function connect() {
+/** Wallets announce themselves (EIP-6963), so we can offer a choice instead of taking whichever owns window.ethereum. */
+const found = new Map();
+window.addEventListener("eip6963:announceProvider", (e) => { const d = e.detail; if (d?.info?.uuid && d.provider) found.set(d.info.uuid, d); });
+const askWallets = () => window.dispatchEvent(new Event("eip6963:requestProvider"));
+askWallets();
+
+function walletButton(label, icon, onClick) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "wallet";
+  if (icon && /^data:image\//.test(icon)) { const i = document.createElement("img"); i.src = icon; i.alt = ""; i.width = 24; i.height = 24; b.appendChild(i); }
+  b.appendChild(document.createTextNode(label));
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+async function chooseWallet() {
   say("walletMsg", "");
-  eth = window.ethereum;
-  if (!eth) return say("walletMsg", "No wallet found in this browser. Use a browser with a wallet extension (MetaMask, Rabby), or open this page inside your wallet app's built-in browser.", "err");
+  askWallets();
+  await sleep(350);
+  const list = [...found.values()];
+  const picker = $("picker");
+  picker.replaceChildren();
+  if (!list.length && !window.ethereum) return say("walletMsg", "No wallet found in this browser. Use a browser with a wallet extension (MetaMask, Rabby), or open this page inside your wallet app's built-in browser.", "err");
+  const h = document.createElement("p"); h.className = "note small"; h.style.margin = "0 0 8px"; h.textContent = "Choose the wallet to use:";
+  picker.appendChild(h);
+  for (const { info, provider } of list) picker.appendChild(walletButton(info.name, info.icon, () => connectWith(provider)));
+  if (window.ethereum && !list.some((w) => w.provider === window.ethereum)) picker.appendChild(walletButton("Browser default wallet", null, () => connectWith(window.ethereum)));
+  picker.hidden = false; $("connect").hidden = true;
+}
+
+async function connectWith(provider) {
+  say("walletMsg", "");
+  eth = provider;
   try {
     const accounts = await eth.request({ method: "eth_requestAccounts" });
     await ensureCelo();
     account = getAddress(accounts[0]);
     pub = createPublicClient({ chain: celo, transport: custom(eth) });
     wallet = createWalletClient({ account, chain: celo, transport: custom(eth) }).extend(withAttribution(TAG));
-    $("connect").hidden = true;
+    $("picker").hidden = true;
     $("walletBox").hidden = false;
     $("who").textContent = short(account);
     $("form").hidden = false;
     await refreshBalances();
     eth.on?.("accountsChanged", () => location.reload());
     eth.on?.("chainChanged", () => location.reload());
-  } catch (e) { say("walletMsg", friendly(e), "err"); }
+  } catch (e) { say("walletMsg", friendly(e), "err"); $("picker").hidden = false; }
 }
 
 async function cancelQuote() {
@@ -218,7 +247,8 @@ async function finish() {
   refreshBalances().catch(() => {});
 }
 
-$("connect").addEventListener("click", connect);
+$("connect").addEventListener("click", chooseWallet);
+$("switchWallet").addEventListener("click", () => location.reload());
 $("form").addEventListener("submit", getQuote);
 $("pay").addEventListener("click", pay);
 $("retry").addEventListener("click", retrySend);
