@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call the desk with a Self agent | CorridorPay</title>
+<meta name="description" content="Register a Self Agent ID agent and call the CorridorPay desk in four steps. Your key stays on your machine.">
+<meta name="theme-color" content="#F8F4EC">
+<meta property="og:title" content="Call the desk with a Self agent | CorridorPay">
+<meta property="og:image" content="https://samuelyaro002-stack.github.io/CorridorPay/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family:"Bricolage Grotesque"; src:url(fonts/bricolage-grotesque-latin-opsz-normal.woff2) format("woff2"); font-weight:200 800; font-display:swap; }
+  :root { color-scheme: light;
+    --paper:#F8F4EC; --card:#FFFCF7; --ink:#2A1F3D; --ink-soft:#5C5170; --line:#E3DAC9;
+    --lilac:#D9CCF5; --pink:#F5C4E0; --sky:#C3D9F4; --ok:#1F7A55; --focus:#6F4FD8; --err:#9C2F26; --errbg:#FBE4DF; --warn:#7A4F00;
+    --sans:"Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:400 1.0625rem/1.55 var(--sans); -webkit-font-smoothing:antialiased; }
+  a { color:inherit; text-decoration-color:rgba(42,31,61,.35); text-underline-offset:3px; }
+  a:hover { text-decoration-color:currentColor; }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:3px; border-radius:6px; }
+  .wrap { max-width:680px; margin:0 auto; padding:0 16px; }
+  code { font:0.88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:rgba(217,204,245,.5); padding:1px 6px; border-radius:6px; }
+
+  .top { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 0; }
+  .top img { height:34px; display:block; }
+  .top a.back { color:var(--ink-soft); text-decoration:none; font-weight:500; }
+  .top a.back:hover { color:var(--ink); }
+  .band { border-radius:30px; background:var(--lilac) url(assets/mosaic.webp) center/cover; padding:34px 30px 36px; margin-bottom:16px; }
+  .band h1 { margin:0; font-size:clamp(2rem,6.4vw,2.9rem); line-height:1.02; font-weight:600; letter-spacing:-0.03em; text-wrap:balance; }
+  .band p { margin:12px 0 0; max-width:34em; color:#3A2E52; text-wrap:pretty; }
+
+  .card { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:20px; margin-bottom:14px; }
+  label { display:block; font-weight:600; font-size:.95rem; margin:14px 0 6px; }
+  input[type=text], input[type=number], textarea { width:100%; padding:13px 14px; border:1.5px solid var(--line); border-radius:14px; background:var(--paper); color:var(--ink); font:inherit; }
+  input::placeholder, textarea::placeholder { color:#8A809C; }
+  textarea { min-height:150px; font:0.88em/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize:vertical; }
+  input[type=text]:focus, input[type=number]:focus, textarea:focus { outline:3px solid var(--focus); outline-offset:1px; border-color:transparent; }
+  input[type=file] { font:inherit; font-size:.9rem; }
+  button { font:inherit; font-weight:600; border:0; border-radius:999px; padding:15px 22px; background:var(--ink); color:var(--paper); cursor:pointer; width:100%; margin-top:16px; }
+  button:hover:not(:disabled) { background:#43355F; }
+  button.ghost { background:var(--lilac); color:var(--ink); }
+  button.ghost:hover:not(:disabled) { background:#CDBDF0; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+  .tabs { display:flex; gap:6px; background:var(--lilac); padding:5px; border-radius:999px; margin-bottom:8px; }
+  .tabs button { margin:0; background:transparent; color:var(--ink-soft); padding:11px 12px; }
+  .tabs button:hover:not(:disabled) { background:rgba(255,252,247,.45); }
+  .tabs button[aria-selected="true"] { background:var(--card); color:var(--ink); box-shadow:0 1px 4px rgba(42,31,61,.18); }
+  .msg { margin:14px 0 0; padding:11px 14px; border-radius:14px; background:#EFE8FB; font-size:.95rem; white-space:pre-line; overflow-wrap:anywhere; }
+  .msg.err { background:var(--errbg); color:var(--err); }
+  .bal { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; text-align:center; }
+  .bal div { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:10px 4px; font-size:.82rem; color:var(--ink-soft); }
+  .bal b { display:block; color:var(--ink); font-size:1.08rem; font-weight:600; }
+  .row { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); }
+  .row span:first-child { color:var(--ink-soft); }
+  .row span:last-child { text-align:right; font-weight:600; }
+  ul.people { list-style:none; margin:10px 0 0; padding:0; }
+  ul.people li { padding:12px 0; border-bottom:1px solid var(--line); }
+  ul.people li:last-child { border-bottom:0; }
+  ul.people .addr { font:0.78em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color:var(--ink-soft); overflow-wrap:anywhere; }
+  ul.people .amt { font-size:.93rem; }
+  ul.people .flag { font-size:.84rem; color:var(--warn); margin-top:3px; }
+  ol.steps { list-style:none; padding:0; margin:0; }
+  ol.steps li { display:flex; gap:12px; align-items:flex-start; padding:11px 0; border-bottom:1px solid var(--line); }
+  ol.steps li:last-child { border-bottom:0; }
+  ol.steps li::before { content:""; width:24px; height:24px; flex:none; display:grid; place-items:center; border-radius:8px; background:var(--lilac); color:var(--ink-soft); font-weight:700; font-size:.9rem; }
+  ol.steps li[data-state="active"]::before { content:"…"; background:var(--ink); color:var(--paper); }
+  ol.steps li[data-state="done"]::before { content:"✓"; background:var(--ok); color:#fff; }
+  ol.steps li[data-state="error"]::before { content:"!"; background:var(--err); color:#fff; }
+  ol.steps .t { flex:1; overflow-wrap:anywhere; }
+  ol.steps a { font:0.85em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  pre { background:#EFE8FB; border-radius:14px; padding:14px; overflow:auto; font:0.78em/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; max-height:260px; }
+  button.wallet { display:flex; align-items:center; gap:12px; background:var(--paper); color:var(--ink); border:1.5px solid var(--line); margin-top:8px; text-align:left; border-radius:16px; }
+  button.wallet:hover:not(:disabled) { background:#EFE8FB; }
+  button.wallet img { border-radius:7px; }
+  .note { color:var(--ink-soft); font-size:.9rem; }
+  .small { font-size:.88rem; }
+  .check { display:flex; gap:10px; align-items:flex-start; font-weight:400; margin:12px 0 0; }
+  .check input { width:auto; margin-top:5px; }
+  .know { margin:36px 0 0; padding-bottom:60px; }
+  .know h2 { margin:0 0 10px; font-size:1.25rem; font-weight:600; letter-spacing:-0.01em; }
+  .know ul { padding-left:20px; margin:0; color:var(--ink-soft); }
+  .know li { margin:0 0 8px; }
+  [hidden] { display:none !important; }
+  .band .badge { display:inline-block; margin-top:14px; padding:6px 14px; border-radius:999px; background:var(--card); font-weight:600; font-size:.9rem; }
+  .band .badge.live { background:var(--ink); color:var(--paper); }
+  .step h2 { margin:0 0 4px; font-size:1.2rem; font-weight:600; letter-spacing:-0.01em; }
+  .step p { margin:6px 0; }
+  .code { position:relative; margin:10px 0 0; }
+  .code pre { margin:0; max-height:none; white-space:pre-wrap; overflow-wrap:anywhere; padding-right:76px; }
+  .code button { position:absolute; top:8px; right:8px; width:auto; margin:0; padding:6px 14px; font-size:.82rem; background:var(--card); color:var(--ink); border:1px solid var(--line); }
+  .step code, .rules code { overflow-wrap:anywhere; }
+  .rules { padding-left:20px; margin:8px 0 0; color:var(--ink-soft); }
+  .rules li { margin:0 0 6px; }
+</style></head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="./" aria-label="CorridorPay home"><img src="assets/logo.svg" alt="CorridorPay"></a>
+    <a class="back" href="./">About and proof</a>
+  </header>
+<main>
+  <section class="band">
+    <h1>Call the desk with a Self agent</h1>
+    <p>The desk pays contributors in cNGN for AI agents that a verified human stands behind. Four steps, all on your own machine. This page never asks for a key.</p>
+    <span class="badge" id="mode">Checking the desk…</span>
+  </section>
+
+  <div class="card">
+    <b>Before you start</b>
+    <ul class="rules">
+      <li>The Self app on your phone, with a verified passport or ID.</li>
+      <li>Node 20 or newer, and git.</li>
+      <li>About 0.05 USD₮ on Celo. The desk charges a 0.02 USD₮ fee per successful call, paid from your agent's own wallet. You do not need gas.</li>
+      <li>A recipient wallet to test with. While the desk is in quotes-only mode nothing is sent to them.</li>
+    </ul>
+  </div>
+
+  <div class="card step">
+    <h2>1. Get the code</h2>
+    <p class="note">This is the same caller script we used for the first payout through the desk.</p>
+<div class="code"><pre>git clone https://github.com/samuelyaro002-stack/CorridorPay
+cd CorridorPay
+npm install</pre><button type="button" data-copy>Copy</button></div>
+  </div>
+
+  <div class="card step">
+    <h2>2. Register your agent</h2>
+    <p>Run these one at a time. The second prints a link: open it on your phone and scan with the Self app. The last command saves your agent key in <code>.self/agent.key</code>. Keep that file private and out of git.</p>
+<div class="code"><pre>npx -p @selfxyz/agent-sdk self-agent register init --mode wallet-free --network mainnet --minimum-age 18 --ofac --out .self/session.json</pre><button type="button" data-copy>Copy</button></div><div class="code"><pre>npx -p @selfxyz/agent-sdk self-agent register open --session .self/session.json</pre><button type="button" data-copy>Copy</button></div><div class="code"><pre>npx -p @selfxyz/agent-sdk self-agent register wait --session .self/session.json --timeout-seconds 1800</pre><button type="button" data-copy>Copy</button></div><div class="code"><pre>npx -p @selfxyz/agent-sdk self-agent register export --session .self/session.json --unsafe --out-key .self/agent.key</pre><button type="button" data-copy>Copy</button></div>
+    <p class="note">The first command prints your agent's address. The desk also checks two name-based sanctions results on your Self record, so a human who fails them gets a 401 with that reason.</p>
+  </div>
+
+  <div class="card step">
+    <h2>3. Put 0.05 USD₮ on the agent's address</h2>
+    <p>Send it on Celo mainnet (USD₮ contract <code>0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e</code>) to the agent address from step 2. This pays the desk's fee. Your own wallet signs nothing else.</p>
+  </div>
+
+  <div class="card step">
+    <h2>4. Call the desk</h2>
+    <p>Replace the recipient with any Celo wallet. The amount is in USD₮.</p>
+<div class="code"><pre>npm run ask -- --desk https://corridorpay-desk.onrender.com --to 0xRecipientWallet --usdt 1</pre><button type="button" data-copy>Copy</button></div>
+    <p class="note">The desk may take about a minute to wake up. You get back HTTP 200 with the quote, or, when the desk is live, the swap and payout transactions on Celoscan, all tagged <code>celo_046f6be4dc48</code>. If you see 401, 402 or 429 the message says what to fix.</p>
+  </div>
+
+  <section class="know">
+    <h2>The rules the desk applies</h2>
+    <ul>
+      <li>Self Agent ID verification on Celo mainnet, human 18 or older, one agent per human.</li>
+      <li>Two name-based sanctions checks must pass.</li>
+      <li>At most <span id="capPayout">10</span> USD₮ per payout and <span id="capDay">20</span> USD₮ per human per day. The day limit follows the person, not the wallet, so extra agents do not raise it.</li>
+      <li>Quotes-only mode spends nothing. Live mode spends the desk owner's float, which is why the caps are small.</li>
+      <li>Our own agent (ID 233) is the only caller so far. Your call would be the first from outside the team.</li>
+    </ul>
+    <p class="note" style="margin-top:14px">Stuck? Message Joey with the full error text. Never send your agent key.</p>
+  </section>
+</main>
+</div>
+<script>
+  var DESK = "https://corridorpay-desk.onrender.com";
+  document.querySelectorAll("[data-copy]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var t = b.parentNode.querySelector("pre").textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ b.textContent = "Copied"; setTimeout(function(){ b.textContent = "Copy"; }, 1500); }).catch(function(){ b.textContent = "Select and copy"; });
+    });
+  });
+  var ctl = new AbortController(); setTimeout(function(){ ctl.abort(); }, 70000);
+  fetch(DESK + "/", { signal: ctl.signal }).then(function(r){ return r.json(); }).then(function(i){
+    var live = String(i.mode || "").indexOf("live") === 0, m = document.getElementById("mode");
+    m.textContent = live ? "Desk is live: calls spend real money" : "Desk is in quotes-only mode: nothing is sent";
+    m.className = "badge" + (live ? " live" : "");
+    if (i.policy) { document.getElementById("capPayout").textContent = i.policy.perPayoutMaxUsdt; document.getElementById("capDay").textContent = i.policy.perHumanDailyMaxUsdt; }
+  }).catch(function(){ document.getElementById("mode").textContent = "Desk did not answer. It may be asleep: reload in a minute."; });
+</script>
+</body>
+</html>
