@@ -15,7 +15,7 @@ const RECEIVED = 5760669811n;
 
 const srv = createServer(async (req, res) => {
   const f = req.url.split("?")[0] === "/" ? "/pay.html" : req.url.split("?")[0];
-  try { const b = await readFile("docs" + f); res.writeHead(200, { "content-type": f.endsWith(".js") ? "text/javascript" : "text/html" }); res.end(b); }
+  try { const b = await readFile("docs" + f); res.writeHead(200, { "content-type": ({ ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2" })[f.slice(f.lastIndexOf("."))] ?? "text/html" }); res.end(b); }
   catch { res.writeHead(404); res.end(); }
 }).listen(0);
 const url = `http://127.0.0.1:${srv.address().port}/`;

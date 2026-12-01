@@ -5,3 +5,5 @@ node_modules/
 
 # Self Agent ID sessions hold a generated agent private key. Never commit.
 .self/
+
+__pycache__/

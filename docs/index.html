@@ -3,145 +3,318 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CorridorPay</title>
-<meta name="description" content="An agent that pays community contributors in Africa in local stablecoins (cNGN) on Celo, with every transaction onchain and tagged.">
+<title>CorridorPay: pay your contributors in cNGN</title>
+<meta name="description" content="Connect a wallet, list who to pay, and CorridorPay turns your USD₮ into cNGN in one swap on Celo and sends each person their share.">
+<meta name="theme-color" content="#F8F4EC">
+<link rel="canonical" href="https://samuelyaro002-stack.github.io/CorridorPay/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CorridorPay: pay your contributors in cNGN">
+<meta property="og:description" content="One swap on Celo, every person paid their share. Real payments, tagged and verifiable on Celoscan.">
+<meta property="og:image" content="https://samuelyaro002-stack.github.io/CorridorPay/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root { --bg:#fbfaf6; --card:#ffffff; --ink:#14201a; --mute:#5b6a62; --line:#e3e6dc; --accent:#1c6b4a; --accent-ink:#ffffff; --chip:#e8f1e6; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#0e1511; --card:#141d18; --ink:#e8efe9; --mute:#93a39a; --line:#243029; --accent:#5ccf9a; --accent-ink:#0e1511; --chip:#1a2820; } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 48px 16px 72px; }
-  h1 { font-size: clamp(2rem, 6vw, 3rem); line-height:1.1; margin:0 0 12px; letter-spacing:-0.02em; }
-  h2 { font-size: 1.25rem; margin: 44px 0 12px; }
-  p { margin: 0 0 12px; }
-  .lead { font-size: 1.15rem; color: var(--mute); max-width: 60ch; }
-  .tag { display:inline-block; background:var(--chip); color:var(--accent); border-radius:999px; padding:4px 12px; font-size:.85rem; font-weight:600; margin-bottom:16px; }
-  .steps { display:grid; gap:12px; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); padding:0; list-style:none; margin:0; counter-reset: s; }
-  .steps li { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; counter-increment: s; }
-  .steps li::before { content: counter(s); display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--accent); color:var(--accent-ink); font-weight:700; font-size:.85rem; margin-bottom:8px; }
-  .steps b { display:block; }
-  .steps span { color:var(--mute); font-size:.95rem; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
-  table { width:100%; border-collapse:collapse; font-size:.95rem; }
-  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--mute); font-weight:600; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; }
-  tr:last-child td { border-bottom:0; }
-  a { color:var(--accent); }
-  code { font:0.88em ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--chip); padding:1px 6px; border-radius:6px; word-break:break-all; }
+  @font-face { font-family:"Bricolage Grotesque"; src:url(fonts/bricolage-grotesque-latin-opsz-normal.woff2) format("woff2"); font-weight:200 800; font-display:swap; }
+  :root { color-scheme: light;
+    --paper:#F8F4EC; --card:#FFFCF7; --ink:#2A1F3D; --ink-soft:#5C5170; --line:#E3DAC9;
+    --lilac:#D9CCF5; --pink:#F5C4E0; --sky:#C3D9F4; --clay:#C4694A; --ok:#1F7A55; --focus:#6F4FD8;
+    --sans:"Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:400 1.0625rem/1.6 var(--sans); -webkit-font-smoothing:antialiased; }
+  a { color:inherit; text-decoration-color:rgba(42,31,61,.35); text-underline-offset:3px; }
+  a:hover { text-decoration-color:currentColor; }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:3px; border-radius:6px; }
+  .wrap { max-width:1240px; margin:0 auto; padding:0 20px; }
+  code { font:0.88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:rgba(217,204,245,.5); padding:1px 6px; border-radius:6px; }
+
+  /* top bar */
+  .top { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 0; }
+  .top__logo img { height:38px; display:block; }
+  .top__nav { display:flex; align-items:center; gap:26px; font-weight:500; }
+  .top__nav a.link { text-decoration:none; color:var(--ink-soft); }
+  .top__nav a.link:hover { color:var(--ink); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; padding:14px 26px; border-radius:999px; font-weight:600; text-decoration:none; font-size:1rem; line-height:1.1; border:1.5px solid transparent; cursor:pointer; }
+  .btn--ink { background:var(--ink); color:var(--paper); }
+  .btn--ink:hover { background:#43355F; }
+  .btn--glass { background:rgba(255,252,247,.72); color:var(--ink); border-color:rgba(42,31,61,.2); }
+  .btn--glass:hover { background:rgba(255,252,247,.95); }
+  .btn--small { padding:10px 20px; }
+
+  /* hero */
+  .hero { position:relative; isolation:isolate; overflow:hidden; border-radius:36px; background:var(--lilac) url(assets/mosaic.webp) center/cover; min-height:700px; padding:60px 56px 64px; display:flex; flex-direction:column; justify-content:flex-start; }
+  .hero__copy { position:relative; z-index:2; width:min(600px,54%); }
+  .hero h1 { margin:0; font-weight:600; font-size:clamp(2.6rem,5.2vw,4.5rem); line-height:1.0; letter-spacing:-0.035em; text-wrap:balance; }
+  .hero__lead { margin:22px 0 0; font-size:1.2rem; line-height:1.5; max-width:34em; color:#3A2E52; text-wrap:pretty; }
+  .hero__cta { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
+  .hero__art { position:absolute; right:-3%; bottom:-7%; width:57%; max-width:780px; height:auto; image-rendering:pixelated; z-index:0; pointer-events:none; user-select:none; }
+
+  /* the latest real payment, floating over the artwork */
+  .receipt { position:relative; z-index:3; margin-top:40px; width:min(440px,100%); background:rgba(255,252,247,.93); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-radius:24px; padding:20px 22px; box-shadow:0 22px 60px rgba(42,31,61,.22), 0 0 0 1px rgba(42,31,61,.07); }
+  .receipt__title { margin:0; font-size:.9rem; font-weight:600; color:var(--ink-soft); }
+  .receipt__big { margin:6px 0 2px; font-size:1.7rem; font-weight:600; letter-spacing:-0.02em; line-height:1.15; }
+  .receipt ul { list-style:none; margin:12px 0 0; padding:0; font-size:.95rem; }
+  .receipt li { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid var(--line); }
+  .receipt li span:last-child { font-weight:600; white-space:nowrap; }
+  .receipt__foot { margin:12px 0 0; font-size:.88rem; color:var(--ink-soft); }
+  .tick { color:var(--ok); font-weight:700; }
+
+  /* sections */
+  .section { padding-top:112px; }
+  .section h2 { margin:0; font-weight:600; font-size:clamp(1.9rem,3.6vw,2.9rem); line-height:1.08; letter-spacing:-0.025em; text-wrap:balance; }
+  .section p.sub { margin:16px 0 0; max-width:36em; color:var(--ink-soft); text-wrap:pretty; }
+  .split { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:56px; align-items:start; }
+  .sticky { position:sticky; top:28px; }
+
+  ol.steps { list-style:none; margin:0; padding:0; counter-reset:s; }
+  ol.steps li { counter-increment:s; display:grid; grid-template-columns:52px 1fr; gap:18px; padding:22px 0; border-top:1px solid var(--line); }
+  ol.steps li:last-child { border-bottom:1px solid var(--line); }
+  ol.steps li::before { content:counter(s); width:52px; height:52px; display:grid; place-items:center; border-radius:14px; background:var(--lilac); font-weight:600; font-size:1.2rem; }
+  ol.steps li:nth-child(2)::before { background:var(--pink); }
+  ol.steps li:nth-child(3)::before { background:var(--sky); }
+  ol.steps li:nth-child(4)::before { background:#F6DCC9; }
+  ol.steps h3 { margin:0 0 4px; font-size:1.2rem; font-weight:600; letter-spacing:-0.01em; }
+  ol.steps p { margin:0; color:var(--ink-soft); text-wrap:pretty; }
+
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:26px; padding:8px 8px; }
   .scroll { overflow-x:auto; }
-  .note { color:var(--mute); font-size:.92rem; }
-  ul.plain { padding-left: 20px; margin: 0; } ul.plain li { margin-bottom: 6px; }
-  pre { background:var(--chip); border-radius:10px; padding:12px; overflow-x:auto; font:0.85em/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; margin:8px 0 0; }
-  .badge { display:inline-block; border-radius:999px; padding:2px 10px; font-size:.8rem; font-weight:700; background:var(--chip); color:var(--mute); }
-  .badge.live { background:var(--accent); color:var(--accent-ink); }
-  .grid2 { display:grid; gap:12px; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); }
-  .kv { margin:0 0 6px; } .kv b { display:inline-block; min-width:96px; color:var(--mute); font-weight:600; }
-  footer { margin-top: 48px; color:var(--mute); font-size:.9rem; }
+  table { width:100%; border-collapse:collapse; font-size:.97rem; }
+  th, td { text-align:left; padding:14px 16px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-weight:600; color:var(--ink-soft); font-size:.9rem; }
+  tr:last-child td { border-bottom:0; }
+  .note { color:var(--ink-soft); font-size:.9rem; }
+  td a { margin-right:2px; }
+
+  .checks { list-style:none; margin:26px 0 0; padding:0; display:grid; gap:14px; }
+  .checks li { display:grid; grid-template-columns:26px 1fr; gap:12px; }
+  .checks li::before { content:"✓"; color:var(--ok); font-weight:700; }
+  .checks b { font-weight:600; }
+  .badge { display:inline-block; padding:3px 12px; border-radius:999px; background:var(--lilac); font-size:.85rem; font-weight:600; }
+  .badge.live { background:#FBD3C6; }
+  .kv { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .kv:last-of-type { border-bottom:0; }
+  .kv > :first-child { color:var(--ink-soft); }
+  pre { margin:0; padding:20px 22px; border-radius:22px; background:var(--ink); color:#F4ECFF; font:0.86rem/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow:auto; }
+  .agents-side { display:grid; gap:16px; }
+
+  details { border-top:1px solid var(--line); padding:4px 0; }
+  details:last-of-type { border-bottom:1px solid var(--line); }
+  summary { cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:16px; padding:18px 0; font-weight:600; font-size:1.12rem; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; font-size:1.5rem; font-weight:400; line-height:1; color:var(--ink-soft); }
+  details[open] summary::after { content:"–"; }
+  details .body { padding:0 0 20px; color:var(--ink-soft); max-width:46em; text-wrap:pretty; }
+  details .body p { margin:0 0 10px; }
+
+  footer { margin-top:120px; padding:36px 0 56px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; justify-content:space-between; gap:20px; color:var(--ink-soft); font-size:.95rem; }
+  footer img { height:30px; display:block; margin-bottom:10px; }
+  footer .links { display:flex; flex-wrap:wrap; gap:8px 22px; align-items:flex-start; }
+
+  @media (max-width: 940px) {
+    .hero { padding:34px 24px 0; min-height:0; }
+    .hero__copy { width:100%; }
+    .receipt { width:100%; margin-top:30px; }
+    .hero__art { position:relative; right:auto; bottom:auto; width:112%; max-width:none; margin:-30px -6% 0 -6%; }
+    .split { grid-template-columns:1fr; gap:30px; }
+    .sticky { position:static; }
+    .top__nav a.link { display:none; }
+  }
+  @media (max-width: 560px) { .section { padding-top:84px; } .btn { padding:13px 22px; } }
 </style>
 </head>
 <body>
-<main>
-  <span class="tag">Celo mainnet · Agents Open for Business</span>
-  <h1>CorridorPay</h1>
-  <p><a href="pay.html" style="display:inline-block;background:var(--accent);color:var(--accent-ink);padding:10px 18px;border-radius:10px;font-weight:700;text-decoration:none">Pay someone in cNGN &rarr;</a></p>
-  <p class="lead">An agent that helps Web3 teams pay community moderators and ambassadors in Africa in a local stablecoin. USD₮ goes in, converts to cNGN on Textile FX, and lands in the contributor's wallet. Every step is onchain and tagged.</p>
+<div class="wrap">
+  <header class="top">
+    <a class="top__logo" href="./" aria-label="CorridorPay home"><img src="assets/logo.svg" alt="CorridorPay"></a>
+    <nav class="top__nav" aria-label="Main">
+      <a class="link" href="#how">How it works</a>
+      <a class="link" href="#proof">Real payments</a>
+      <a class="link" href="#agents">For agents</a>
+      <a class="link" href="#answers">Straight answers</a>
+      <a class="btn btn--ink btn--small" href="pay.html">Pay now</a>
+    </nav>
+  </header>
 
-  <h2>How a payout works</h2>
-  <ol class="steps">
-    <li><b>Quote</b><span>Ask Textile FX for a firm USD₮ to cNGN quote, signed by the agent wallet. No account or API key.</span></li>
-    <li><b>Swap</b><span>Approve and swap on Celo. The swap pays the agent wallet itself.</span></li>
-    <li><b>Pay out</b><span>The agent reads the exact cNGN the swap delivered from its logs and sends it to the contributor.</span></li>
-  </ol>
-  <p class="note" style="margin-top:12px">Safety checks: payouts are capped, the recipient can't be the agent wallet, a quote that costs more than approved is refused, and a dry run is the default.</p>
+  <main>
+    <section class="hero" aria-labelledby="h1">
+      <div class="hero__copy">
+        <h1 id="h1">Pay your contributors in cNGN</h1>
+        <p class="hero__lead">Connect a wallet, list who to pay, and CorridorPay turns your USD₮ into cNGN in one swap and sends each person their share. Built on Celo for teams that pay moderators and ambassadors in Africa.</p>
+        <div class="hero__cta">
+          <a class="btn btn--ink" href="pay.html">Pay now</a>
+          <a class="btn btn--glass" href="#proof">See real payments</a>
+        </div>
+      <aside class="receipt" aria-live="polite">
+        <p class="receipt__title" id="r-title">Latest payment on Celo</p>
+        <p class="receipt__big" id="r-big">Loading…</p>
+        <ul id="r-list"></ul>
+        <p class="receipt__foot" id="r-foot"></p>
+      </aside>
+      </div>
+      <img class="hero__art" src="assets/corridor.png" alt="" width="960" height="736">
+    </section>
 
-  <h2>Live proof: payouts on Celo mainnet</h2>
-  <div class="card scroll">
-    <table>
-      <thead><tr><th>Date</th><th>Paid</th><th>Recipient</th><th>Transactions</th></tr></thead>
-      <tbody id="rows"><tr><td colspan="4">Loading receipts…</td></tr></tbody>
-    </table>
-  </div>
-  <p class="note" style="margin-top:10px">Receipts come from <a href="https://github.com/samuelyaro002-stack/CorridorPay/blob/main/receipts/payouts.json">receipts/payouts.json</a> in the repo. Check every link on Celoscan; nothing on this page is needed to verify them.</p>
+    <section class="section" id="how">
+      <div class="split">
+        <div class="sticky">
+          <h2>One swap, everyone paid</h2>
+          <p class="sub">Paying five moderators used to mean five conversions and five sets of fees. CorridorPay converts once and splits the result, at the same rate for everyone.</p>
+          <p style="margin-top:26px"><a class="btn btn--ink" href="pay.html">Pay now</a></p>
+        </div>
+        <ol class="steps">
+          <li><div><h3>Connect your wallet</h3><p>MetaMask, Rabby, or the browser inside your wallet app. You sign every step yourself. CorridorPay never holds your funds or keys.</p></div></li>
+          <li><div><h3>List who to pay</h3><p>One person, or paste a list with an address, an amount in USD₮ and a name on each line. Up to 25 people.</p></div></li>
+          <li><div><h3>Get a firm price</h3><p>Textile FX quotes the exact cNGN you will get. Asking costs a free signature, not a transaction.</p></div></li>
+          <li><div><h3>Confirm</h3><p>Your wallet approves USD₮, swaps once, then sends each person their share. Every transaction carries the CorridorPay tag, and you get a receipt to keep.</p></div></li>
+        </ol>
+      </div>
+    </section>
 
-  <h2>Identity and wallet</h2>
-  <div class="card">
-    <p><b>Agent wallet:</b> <a href="https://celoscan.io/address/0x1613E23AD93b7dD91AB23812ce29Ba97547a2341"><code>0x1613E23AD93b7dD91AB23812ce29Ba97547a2341</code></a></p>
-    <p><b>ERC-8004 agent ID:</b> 10135 · <a href="https://celoscan.io/tx/0xc45c364e2549e983d76b9e33d4e140677199216d92495d8ca7930413857f750a">registration transaction</a></p>
-    <p style="margin:0"><b>Attribution tag:</b> <code>celo_046f6be4dc48</code> on every transaction</p>
-  </div>
+    <section class="section" id="proof">
+      <h2>Payments that have run on Celo mainnet</h2>
+      <p class="sub">Each row links to its transactions on Celoscan. Nothing here needs trusting: check them yourself.</p>
+      <div class="panel scroll" style="margin-top:32px">
+        <table>
+          <thead><tr><th>Date</th><th>Paid</th><th>Recipient</th><th>Transactions</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="4">Loading receipts…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:12px">Receipts come from <a href="https://github.com/samuelyaro002-stack/CorridorPay/blob/main/receipts/payouts.json">receipts/payouts.json</a> in the repo. All of these were funded by the builder with their own USD₮ and gas. Two went to real people owed money (a speaker and a PR group admin); the pay-page payments are the builder's own tests.</p>
+    </section>
 
-  <h2>The desk: Self-verified agents pay, CorridorPay pays out</h2>
-  <p>Other agents can ask the desk to pay a contributor. The desk checks the caller's <a href="https://self.xyz">Self Agent ID</a> first, takes a small x402 fee in USD₮, then runs the payout above.</p>
-  <div class="grid2">
-    <div class="card">
-      <p class="kv"><b>Status</b> <span id="d-mode" class="badge">checking…</span></p>
-      <p class="kv"><b>Desk wallet</b> <code id="d-wallet">0x1613…2341</code></p>
-      <p class="kv"><b>Limits</b> <span id="d-limits">10 USDT per payout, 20 USDT per human per day</span></p>
-      <p class="kv"><b>Fee</b> 0.02 USD₮ over x402</p>
-      <p class="kv" style="margin:0"><b>Verified caller</b> Self agent <a href="https://celoscan.io/address/0x8896c0d3b1c1529866710Cf9AF2b1F629f31549C">233</a></p>
-      <p class="note" id="d-note" style="margin:8px 0 0"></p>
-    </div>
-    <div class="card">
-      <b>How an agent calls it</b>
+    <section class="section" id="agents">
+      <div class="split">
+        <div>
+          <h2>Agents can pay too, if a verified person stands behind them</h2>
+          <p class="sub">The desk is an API for software agents. It uses <a href="https://self.xyz">Self Agent ID</a> to decide who gets served, and an x402 fee to decide who pays.</p>
+          <ul class="checks">
+            <li><span><b>Served.</b> Only agents whose human passed Self's age and sanctions checks get a price. Everyone else gets a 401.</span></li>
+            <li><span><b>Paid.</b> Each call costs 0.02 USD₮ over x402, settled before any payout runs.</span></li>
+            <li><span><b>Limited.</b> Spending is capped per verified person, not per wallet, so a second wallet does not mean a second allowance.</span></li>
+          </ul>
+        </div>
+        <div class="agents-side">
+          <div class="panel" style="padding:14px 22px">
+            <p class="kv"><b>Status</b> <span id="d-mode" class="badge">checking…</span></p>
+            <p class="kv"><b>Desk wallet</b> <code id="d-wallet">0x1613…2341</code></p>
+            <p class="kv"><b>Limits</b> <span id="d-limits">10 USDT per payout, 20 USDT per human per day</span></p>
+            <p class="kv"><b>Fee</b> <span>0.02 USD₮ over x402</span></p>
+            <p class="kv"><b>Verified caller</b> <span>Self agent <a href="https://celoscan.io/address/0x8896c0d3b1c1529866710Cf9AF2b1F629f31549C">233</a></span></p>
+            <p class="note" id="d-note" style="margin:8px 0 6px"></p>
+          </div>
 <pre>POST /api/payout
-x-self-agent-* headers (Self ID)
+x-self-agent-* headers  (Self Agent ID)
 { "to": "0x…", "usdt": "4" }
 
 401  not a verified agent
 402  pay the x402 fee
-200  quote or payout receipt</pre>
-    </div>
-  </div>
-  <div class="card scroll" style="margin-top:12px">
-    <table>
-      <thead><tr><th>When</th><th>Caller</th><th>Paid</th><th>Transactions</th></tr></thead>
-      <tbody id="d-rows"><tr><td colspan="4">Loading desk receipts…</td></tr></tbody>
-    </table>
-  </div>
-  <p class="note" style="margin-top:10px">The desk runs on a free host that sleeps when idle, so the first load can take about a minute. Receipts here come from the running desk; the permanent record is in the table above and on Celoscan.</p>
+200  quote, or a payout receipt</pre>
+        </div>
+      </div>
+      <div class="panel scroll" style="margin-top:32px">
+        <table>
+          <thead><tr><th>When</th><th>Caller</th><th>Paid</th><th>Transactions</th></tr></thead>
+          <tbody id="d-rows"><tr><td colspan="4">Loading desk receipts…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:12px">The desk runs on a free host that sleeps when idle, so the first load can take about a minute. It spends the builder's own float, so it stays in quotes-only mode except while a payout is being run. The permanent record is the table above and Celoscan.</p>
+    </section>
 
-  <h2>Honest status</h2>
-  <ul class="plain">
-    <li><b>Done:</b> ERC-8004 identity, Textile FX quote and swap, cNGN payout, tagged transactions, a Self-registered caller agent (ID 233), the desk service with Self Agent ID checks and an x402 fee, automated tests (<code>npm test</code>), receipts log.</li>
-    <li><b>Funding:</b> both payouts were funded by the builder with their own USD₮ and gas. No sponsored gas.</li>
-    <li><b>Recipient:</b> the first payout went to a speaker from an earlier community event, who confirmed the cNGN arrived. The second went to Emmanuel, PR group admin, whom the builder owed for PR work in his group; he consented to be named and confirmed the wallet and receipt.</li>
-    <li><b>Desk:</b> the second payout ran through the live desk: a Self-verified agent (ID 233) paid a 0.02 USD₮ x402 fee, and the desk approved, swapped on Textile FX and paid out, all tagged. The desk's sanctions gate requires the two name-based OFAC checks (see README).</li>
-    <li><b>Pay page:</b> a wallet-connect page lets anyone pay one person or several people from one swap. A first live payment and a first live batch (three people from one swap) both worked, as builder self-tests, builder-funded. Payers other than the builder are not yet recorded. We would rather say so than imply otherwise.</li>
-  </ul>
+    <section class="section" id="answers">
+      <h2>Straight answers</h2>
+      <div style="margin-top:32px;max-width:900px">
+        <details>
+          <summary>What has actually run on mainnet?</summary>
+          <div class="body"><p>Four real payments so far: 5 USD₮ to a speaker the builder owed, 4 USD₮ to Emmanuel (PR group admin) through the agent desk, then a 2 USD₮ payment and a three-person batch through the pay page. The desk's payment was made by a Self-verified agent that paid the x402 fee. Every transaction carries the tag <code>celo_046f6be4dc48</code>.</p></div>
+        </details>
+        <details>
+          <summary>Who paid for it?</summary>
+          <div class="body"><p>The builder, with their own USD₮ and gas. There is no sponsored gas. The speaker and Emmanuel confirmed that the cNGN arrived and agreed to be named.</p></div>
+        </details>
+        <details>
+          <summary>Is there a payment limit?</summary>
+          <div class="body"><p>Not on the pay page, because you spend your own funds. Larger payments ask for an extra confirmation, and Textile FX may decline a size it cannot fill right now. The agent desk spends the builder's float, so it keeps small caps.</p></div>
+        </details>
+        <details>
+          <summary>What is not done yet?</summary>
+          <div class="body"><p>No outside team has paid through the page yet, so every payment above is either to a real person the builder owed or a builder test. The code has automated tests but has not been audited, so treat it as a beta and check addresses carefully.</p></div>
+        </details>
+        <details>
+          <summary>How do I check any of this?</summary>
+          <div class="body"><p>Every payment links to its transactions on Celoscan. The code is open under Apache-2.0, including the tests and the receipts file. The agent identity is ERC-8004 ID <a href="https://celoscan.io/tx/0xc45c364e2549e983d76b9e33d4e140677199216d92495d8ca7930413857f750a">10135</a>, and the Self agent is ID 233.</p></div>
+        </details>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    <a href="https://github.com/samuelyaro002-stack/CorridorPay">Source code (Apache-2.0)</a> · Built by Joey Yaro in Kaduna, Nigeria.
+    <div>
+      <img src="assets/logo.svg" alt="CorridorPay">
+      <div>Built by Joey Yaro in Kaduna, Nigeria, for the Celo Agents Open for Business hackathon.</div>
+    </div>
+    <div class="links">
+      <a href="pay.html">Pay now</a>
+      <a href="https://github.com/samuelyaro002-stack/CorridorPay">Source code (Apache-2.0)</a>
+      <a href="https://celoscan.io/address/0x1613E23AD93b7dD91AB23812ce29Ba97547a2341">Agent wallet</a>
+    </div>
   </footer>
-</main>
+</div>
+
 <script>
   // Fallback so the page is never empty if the receipts fetch fails.
-  var FALLBACK = [{"at":"2026-11-27T21:05:00Z","recipient":"0x902909eB559A46e4A90F7292A028b32D50D6afD8","cngnPaid":"7190.344889","usdtSpent":"5.000000","tx":{"approval":{"hash":"0x6a00b608c69a02d83c1a36ec25137d52bf25bb286c7051b66233ecdf5db10e96","celoscan":"https://celoscan.io/tx/0x6a00b608c69a02d83c1a36ec25137d52bf25bb286c7051b66233ecdf5db10e96"},"swap":{"hash":"0xbfca0f7e1328c207667619b1706d569e5f713c7a3af44216060debeaafada252","celoscan":"https://celoscan.io/tx/0xbfca0f7e1328c207667619b1706d569e5f713c7a3af44216060debeaafada252"},"payout":{"hash":"0x1ed1376e0833c48467e1ef492acbe9401cf0932b97526559f984d5707bd0ba18","celoscan":"https://celoscan.io/tx/0x1ed1376e0833c48467e1ef492acbe9401cf0932b97526559f984d5707bd0ba18"}}}];
+  var FALLBACK = [{"at":"2026-11-27T21:05:00Z","recipient":"0x902909eB559A46e4A90F7292A028b32D50D6afD8","cngnPaid":"7190.344889","usdtSpent":"5.000000","tx":{"approval":{"celoscan":"https://celoscan.io/tx/0x6a00b608c69a02d83c1a36ec25137d52bf25bb286c7051b66233ecdf5db10e96"},"swap":{"celoscan":"https://celoscan.io/tx/0xbfca0f7e1328c207667619b1706d569e5f713c7a3af44216060debeaafada252"},"payout":{"celoscan":"https://celoscan.io/tx/0x1ed1376e0833c48467e1ef492acbe9401cf0932b97526559f984d5707bd0ba18"}}},{"at":"2026-11-28T13:35:00Z","recipient":"0x56F1dC253E1a30c606d37341E386CdAf654D27A3","cngnPaid":"5760.669811","usdtSpent":"4.000000","via":"desk","tx":{"approval":{"celoscan":"https://celoscan.io/tx/0xa3d5cfd2ded3433c8d54b9fea2602a050d89258c1821107988345614681c6da5"},"swap":{"celoscan":"https://celoscan.io/tx/0xd20fc6ae423cbbbced52f061c94ea8d79fb684a87b47a0f97c15c150019e06bc"},"payout":{"celoscan":"https://celoscan.io/tx/0x41cf2dcd1aecf4eac4c5119cf4e50e3a7f738ef989573ccb62f96c057817788f"}}},{"at":"2026-11-28T21:07:00Z","recipient":"0x1C47Cb8C4aeD28fBb89bC9e918E881D43B73e77A","cngnPaid":"2882.5363","usdtSpent":"2.000000","via":"web","tx":{"approval":{"celoscan":"https://celoscan.io/tx/0xcd567ec446a1bf43bfb0cb45eda21f2ed3ea918c752710b5302ef264524bbaa3"},"swap":{"celoscan":"https://celoscan.io/tx/0x17c88efecda477c16b6f2ff483036a6d33624e67c6079cdd00f1ac7a4edd5d25"},"payout":{"celoscan":"https://celoscan.io/tx/0x425abac867382a7f8bd7210a7cef4f4988883c976c1562a04653a9a9e7dd8b85"}}},{"at":"2026-11-28T21:35:12.280Z","recipient":"3 recipients","cngnPaid":"2162.351434","usdtSpent":"1.5","via":"web","tx":{"approval":{"celoscan":"https://celoscan.io/tx/0x26f77830aa2a2d40cc8486644476b210db29a200e07654e6a3e11616aa81aa38"},"swap":{"celoscan":"https://celoscan.io/tx/0x3137d40bfcd362af613c0c6d781edb08e4cfb00098a7a1879b1562c8f2ee5d1c"}},"payouts":[{"to":"0x1C47Cb8C4aeD28fBb89bC9e918E881D43B73e77A","cngn":"720.783811","usdt":"0.5","celoscan":"https://celoscan.io/tx/0xe98b06b20d4892bdd0ae480eb212d43535f8e427a131b3a3fdca0ab02e99d9ea"},{"to":"0x8634b2BAe76EF688694641Bb779e921B8a6d5471","cngn":"720.783811","usdt":"0.5","celoscan":"https://celoscan.io/tx/0xce980ad3f67865a9f917cbbc8611a7bb0305f7007387073af8429774221c387f"},{"to":"0x91a1F1d9CA6f8649A907Fd5EcCf886E46CbCEf32","cngn":"720.783812","usdt":"0.5","celoscan":"https://celoscan.io/tx/0xead8b1f74240a95c118c5b7b5b79a121d7ace370cf14f74d580835c17e338256"}]}];
   var URL = "https://raw.githubusercontent.com/samuelyaro002-stack/CorridorPay/main/receipts/payouts.json";
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-  function short(a){ return a.slice(0,8) + "…" + a.slice(-6); }
+  function short(a){ a = String(a); return /^0x/.test(a) ? a.slice(0,6) + "…" + a.slice(-4) : a; }
   function safeUrl(u){ return /^https:\/\/celoscan\.io\/tx\/0x[0-9a-fA-F]{64}$/.test(u) ? u : "#"; }
+  function num(n, d){ var x = Number(n); return isNaN(x) ? String(n) : x.toLocaleString("en-US", { maximumFractionDigits: d == null ? 2 : d }); }
+
   function render(list){
-    var rows = list.map(function(r){
+    var rows = list.slice().reverse().map(function(r){
       var parts = Object.keys(r.tx || {}).map(function(k){ return '<a href="' + safeUrl(r.tx[k].celoscan) + '">' + esc(k) + '</a>'; });
       if (!(r.tx && r.tx.payout) && Array.isArray(r.payouts)) r.payouts.forEach(function(p, i){ parts.push('<a href="' + safeUrl(p.celoscan) + '">pay ' + (i + 1) + '</a>'); });
-      var links = parts.join(" · ");
       var d = new Date(r.at); var date = isNaN(d) ? "" : d.toISOString().slice(0,10);
       var who = /^0x/.test(String(r.recipient)) ? '<code>' + esc(short(r.recipient)) + '</code>' : esc(r.recipient);
-      var via = r.via === "web" ? '<br><span class="note">via the pay page</span>' : "";
-      return '<tr><td>' + esc(date) + '</td><td>' + esc(r.cngnPaid) + ' cNGN<br><span class="note">from ' + esc(r.usdtSpent) + ' USD₮</span></td><td>' + who + via + '</td><td>' + links + '</td></tr>';
+      var via = r.via === "web" ? '<br><span class="note">via the pay page</span>' : (r.via === "desk" ? '<br><span class="note">via the agent desk</span>' : "");
+      return '<tr><td>' + esc(date) + '</td><td>' + esc(num(r.cngnPaid)) + ' cNGN<br><span class="note">from ' + esc(num(r.usdtSpent)) + ' USD₮</span></td><td>' + who + via + '</td><td>' + parts.join(" · ") + '</td></tr>';
     }).join("");
     document.getElementById("rows").innerHTML = rows || '<tr><td colspan="4">No payouts recorded yet.</td></tr>';
+    hero(list);
+  }
+
+  // The hero shows the newest real payment, built from the same receipts as the table.
+  function hero(list){
+    var r = null; for (var i = list.length - 1; i >= 0; i--) { if (Array.isArray(list[i].payouts) && list[i].payouts.length) { r = list[i]; break; } }
+    if (!r) r = list[list.length - 1]; if (!r) return;
+    var people = Array.isArray(r.payouts) && r.payouts.length ? r.payouts : [{ to: r.recipient, cngn: r.cngnPaid, celoscan: r.tx && r.tx.payout && r.tx.payout.celoscan }];
+    document.getElementById("r-title").textContent = r.via === "web" ? "Latest payment from the pay page" : "Latest payment on Celo";
+    document.getElementById("r-big").textContent = num(r.usdtSpent) + " USD₮ became " + num(r.cngnPaid) + " cNGN";
+    var ul = document.getElementById("r-list"); ul.replaceChildren();
+    people.forEach(function(p){
+      var li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span");
+      a.textContent = p.label || short(p.to); b.textContent = num(p.cngn) + " cNGN";
+      li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+    });
+    var n = Object.keys(r.tx || {}).length + (Array.isArray(r.payouts) && !(r.tx && r.tx.payout) ? r.payouts.length : 0);
+    var foot = document.getElementById("r-foot"); foot.replaceChildren();
+    var t = document.createElement("span"); t.className = "tick"; t.textContent = "✓ "; foot.appendChild(t);
+    foot.appendChild(document.createTextNode(n + " transactions, all carrying the CorridorPay tag. "));
+    var sw = r.tx && r.tx.swap && safeUrl(r.tx.swap.celoscan);
+    if (sw && sw !== "#") { var l = document.createElement("a"); l.href = sw; l.textContent = "See the swap on Celoscan"; foot.appendChild(l); }
   }
   render(FALLBACK);
   fetch(URL, { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : Promise.reject(); }).then(function(list){ if (Array.isArray(list) && list.length) render(list); }).catch(function(){});
 
-  // Live desk status. Set DESK_URL once the desk is deployed; the page works without it.
+  // Live desk status. The page works without it.
   var DESK_URL = "https://corridorpay-desk.onrender.com";
   function deskFail(msg){ var m=document.getElementById("d-mode"); m.textContent="offline"; document.getElementById("d-note").textContent=msg; document.getElementById("d-rows").innerHTML='<tr><td colspan="4">No live receipts to show.</td></tr>'; }
   var ctl = new AbortController(); setTimeout(function(){ ctl.abort(); }, 70000);
   fetch(DESK_URL + "/", { signal: ctl.signal }).then(function(r){ return r.json(); }).then(function(info){
     var m = document.getElementById("d-mode"); var live = String(info.mode || "").indexOf("live") === 0;
-    m.textContent = live ? "live: spends real money" : "dry-run: quotes only"; m.className = "badge" + (live ? " live" : "");
+    m.textContent = live ? "live: spends real money" : "quotes only"; m.className = "badge" + (live ? " live" : "");
     if (info.wallet) document.getElementById("d-wallet").textContent = short(info.wallet);
     if (info.policy) document.getElementById("d-limits").textContent = info.policy.perPayoutMaxUsdt + " USDT per payout, " + info.policy.perHumanDailyMaxUsdt + " USDT per human per day";
     return fetch(DESK_URL + "/api/receipts").then(function(r){ return r.json(); });
@@ -154,7 +327,7 @@ x-self-agent-* headers (Self ID)
       return '<tr><td>' + esc(when) + '</td><td>' + caller + '</td><td>' + esc(r.cngnPaid || "") + ' cNGN</td><td>' + links + '</td></tr>';
     }).join("");
     document.getElementById("d-rows").innerHTML = rows || '<tr><td colspan="4">No payouts through the desk since it last started.</td></tr>';
-  }).catch(function(){ deskFail("The desk did not answer (it may be asleep or not deployed yet)."); });
+  }).catch(function(){ deskFail("The desk did not answer. It may be asleep; try again in a minute."); });
 </script>
 </body>
 </html>
