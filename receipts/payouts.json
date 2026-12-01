@@ -38,7 +38,7 @@
     "tag": "celo_046f6be4dc48",
     "usdtSpent": "4.000000",
     "cngnPaid": "5760.669811",
-    "note": "Second payout, and the first through the live desk: a Self-verified agent (ID 233) called the desk, paid a 0.02 USD₮ x402 fee, and the desk ran approve, Textile FX swap, and transfer. Builder-funded (USD₮ and gas from the builder's own wallets, no sponsored gas). Paid to Emmanuel, PR group admin, whom the builder owed for PR work in his group; he consented to be named publicly and confirmed the wallet and receipt. Tagged status as printed by the desk's onchain tag check.",
+    "note": "Second payout, and the first through the live desk: a Self-verified agent (ID 233) called the desk, paid a 0.02 USD\u20ae x402 fee, and the desk ran approve, Textile FX swap, and transfer. Builder-funded (USD\u20ae and gas from the builder's own wallets, no sponsored gas). Paid to Emmanuel, PR group admin, whom the builder owed for PR work in his group; he consented to be named publicly and confirmed the wallet and receipt. Tagged status as printed by the desk's onchain tag check.",
     "tx": {
       "approval": {
         "hash": "0xa3d5cfd2ded3433c8d54b9fea2602a050d89258c1821107988345614681c6da5",
@@ -65,7 +65,7 @@
     "tag": "celo_046f6be4dc48",
     "usdtSpent": "2.000000",
     "cngnPaid": "2882.5363",
-    "note": "First payment made through the public pay page (docs/pay.html) with a connected wallet. A builder self-test, not an outside user: the builder's entry wallet paid 2 USD₮ and the cNGN went to another wallet the builder controls. Builder-funded (USD₮ and gas), no sponsored gas. The page's own onchain check reported all three transactions tagged. cngnPaid is the figure shown on the page, rounded to 4 decimals; the exact amount is in the Celoscan transfer.",
+    "note": "First payment made through the public pay page (docs/pay.html) with a connected wallet. A builder self-test, not an outside user: the builder's entry wallet paid 2 USD\u20ae and the cNGN went to another wallet the builder controls. Builder-funded (USD\u20ae and gas), no sponsored gas. The page's own onchain check reported all three transactions tagged. cngnPaid is the figure shown on the page, rounded to 4 decimals; the exact amount is in the Celoscan transfer.",
     "tx": {
       "approval": {
         "hash": "0xcd567ec446a1bf43bfb0cb45eda21f2ed3ea918c752710b5302ef264524bbaa3",
@@ -130,6 +130,42 @@
         "celoscan": "https://celoscan.io/tx/0xead8b1f74240a95c118c5b7b5b79a121d7ace370cf14f74d580835c17e338256"
       }
     ],
-    "note": "First batch payment through the pay page: ONE approve and ONE swap on Textile FX, then three separate cNGN transfers (0.5 USD₮ each). A builder self-test to three wallets the builder chose for the test, not outside users. Builder-funded (USD₮ and gas), no sponsored gas. The page's own onchain check reported all five transactions tagged. The three shares add up exactly to the cNGN the swap delivered."
+    "note": "First batch payment through the pay page: ONE approve and ONE swap on Textile FX, then three separate cNGN transfers (0.5 USD\u20ae each). A builder self-test to three wallets the builder chose for the test, not outside users. Builder-funded (USD\u20ae and gas), no sponsored gas. The page's own onchain check reported all five transactions tagged. The three shares add up exactly to the cNGN the swap delivered."
+  },
+  {
+    "at": "2026-12-01T18:57:57.801Z",
+    "via": "web",
+    "payer": "0x56F1dC253E1a30c606d37341E386CdAf654D27A3",
+    "recipient": "0xfC73932Db805CBA113b02C30687A677B5DAD2384",
+    "tag": "celo_046f6be4dc48",
+    "usdtSpent": "1.9",
+    "cngnPaid": "2748.286318",
+    "tx": {
+      "approval": {
+        "hash": "0xf7d45d63207150ec06f07d4f99b2e320b6ee30e6348686797304a4107f17621a",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0xf7d45d63207150ec06f07d4f99b2e320b6ee30e6348686797304a4107f17621a"
+      },
+      "swap": {
+        "hash": "0xf2eac34ac431602f6bc3f5ac58f7b7adf776d6c63432de4725757780d3929812",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0xf2eac34ac431602f6bc3f5ac58f7b7adf776d6c63432de4725757780d3929812"
+      },
+      "payout": {
+        "hash": "0xf16ca9484e6c9b04c0aa33198363d53967dcebbec4586ceed50cbc536cf523e6",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0xf16ca9484e6c9b04c0aa33198363d53967dcebbec4586ceed50cbc536cf523e6"
+      }
+    },
+    "payouts": [
+      {
+        "to": "0xfC73932Db805CBA113b02C30687A677B5DAD2384",
+        "usdt": "1.9",
+        "cngn": "2748.286318",
+        "hash": "0xf16ca9484e6c9b04c0aa33198363d53967dcebbec4586ceed50cbc536cf523e6",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0xf16ca9484e6c9b04c0aa33198363d53967dcebbec4586ceed50cbc536cf523e6"
+      }
+    ]
   }
 ]
