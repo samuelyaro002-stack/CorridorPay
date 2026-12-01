@@ -166,6 +166,9 @@
         "tagged": true,
         "celoscan": "https://celoscan.io/tx/0xf16ca9484e6c9b04c0aa33198363d53967dcebbec4586ceed50cbc536cf523e6"
       }
-    ]
+    ],
+    "outsidePayer": true,
+    "payerLabel": "Emmanuel, PR group admin (named with his consent)",
+    "fundingNote": "USD\u20ae was the payer's own. Gas was left over from a small CELO top-up the builder sent him earlier."
   }
 ]

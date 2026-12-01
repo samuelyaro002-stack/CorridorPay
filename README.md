@@ -80,7 +80,7 @@ A non-custodial page where anyone connects a wallet and pays **one person or sev
 - **Wallets:** the page lists every installed wallet (EIP-6963) instead of taking whichever owns `window.ethereum`.
 - Source: `web/pay.mjs`. Build with `npm run build:web` (bundles into `docs/pay.js`, committed so GitHub Pages can serve it).
 - Browser test with a simulated wallet and simulated Textile, `node scripts/e2e-pay.mjs`: single and batch payments, tags on every transaction, the relay fallback, a rejected swap, a failure halfway then continuing, resuming after reload, the large-payment confirmation, and the wallet list. It does not touch the network or move money.
-- **Status:** one live payment through the page has worked (28 Nov 2026: 2 USD₮ to 2,882.5363 cNGN, a builder self-test between two of the builder's own wallets; see `receipts/payouts.json`). A batch of three people (one approve, one swap, three sends, 28 Nov 2026) has also run live: see `receipts/payouts.json`. Live runs are recorded in `receipts/payouts.json` with `"via": "web"`.
+- **Status:** on 1 Dec 2026 an outside payer (Emmanuel, PR group admin, named with consent) paid 1.9 USD₮ → 2,748.286318 cNGN to a team member from his own wallet with his own USD₮; the gas he used was left over from a small CELO top-up the builder sent him earlier (receipts/payouts.json). Before that, one live payment through the page has worked (28 Nov 2026: 2 USD₮ to 2,882.5363 cNGN, a builder self-test between two of the builder's own wallets; see `receipts/payouts.json`). A batch of three people (one approve, one swap, three sends, 28 Nov 2026) has also run live: see `receipts/payouts.json`. Live runs are recorded in `receipts/payouts.json` with `"via": "web"`.
 
 ## Brand and design
 
