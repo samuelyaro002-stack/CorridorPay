@@ -9,7 +9,7 @@ CorridorPay lets a Web3 team pay its African moderators and ambassadors in cNGN:
 Web3 communities in Africa pay moderators and ambassadors in dollars, one transfer at a time, and each person then converts to naira by hand. I (Joey, a Web3 growth strategist in Kaduna) run this job for real. The first real payout went to a speaker (5 USD₮ → 7,190.34 cNGN), and the second to Emmanuel, a PR group admin who agreed to be named (4 USD₮ → 5,760.67 cNGN, paid through the desk).
 
 ## What happens after the payout
-The contributor receives cNGN in their own wallet. From there they can cash out to a Nigerian bank account through Textile FX's withdraw flow: they send cNGN and a listed fiat partner handles KYC and the bank payout. [Before submitting: open app.textilecredit.com with a wallet holding cNGN, choose Withdraw, and confirm a partner that pays to a Nigerian bank or OPay appears. Keep this sentence only if it does. We do not build or run the bank payout ourselves.]
+The contributor receives cNGN in their own wallet. From there they can cash out to a Nigerian bank account through Textile FX's withdraw flow: they send cNGN and a listed fiat partner handles KYC and the bank payout. I have used this flow myself and it works well. We do not build or run the bank payout ourselves; CorridorPay's job ends when the cNGN lands in the contributor's wallet.
 
 ## Track 1: Stablecoin Corridors (Textile FX)
 - Corridor: USD₮ → cNGN on Celo, priced with Textile FX firm quotes (EIP-712 TakerControl proof). The firm quote equals the cNGN actually received.

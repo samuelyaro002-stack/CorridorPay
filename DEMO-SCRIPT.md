@@ -19,6 +19,9 @@ Record screen + voice. One take per scene, cut together. Use small amounts (1 to
 4. Click Pay. Confirm in the wallet as it goes: approve, swap, then one transfer per person. "No fixed cap. Large payments need an extra confirmation."
 5. Receipt appears: "Every transaction carries our onchain tag, verified here." Click Download CSV.
 
+## Scene 2b: cashing out (add 10 s, optional) — Textile FX app
+With a wallet holding cNGN, open Textile FX, Withdraw, show a bank partner quote (stop before confirming). "The contributor can send cNGN here and get naira in a Nigerian bank. CorridorPay gets them to cNGN; Textile FX's withdraw flow takes it to the bank." Say it is Textile FX's flow, not ours.
+
 ## Scene 3: proof onchain (1:15 to 1:40) — Celoscan
 Open the swap tx, then one transfer. "One swap, three sends, tag celo_046f6be4dc48 at the end of the calldata." Show the home page receipts table: "Real payments, listed with hashes. The pay-page ones are my own test runs, and the speaker and Emmanuel payouts went to real recipients."
 
