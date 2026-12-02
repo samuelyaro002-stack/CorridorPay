@@ -206,5 +206,31 @@
       }
     ],
     "note": "Builder test made while recording the demo video. Only the payout hash came from the CSV receipt."
+  },
+  {
+    "at": "2026-12-02",
+    "via": "web",
+    "recipient": "0xDecb1a9583C91FEF244DcF702842C0015Cf37ed6",
+    "tag": "celo_046f6be4dc48",
+    "usdtSpent": "1",
+    "cngnPaid": "1442.568571",
+    "tx": {
+      "payout": {
+        "hash": "0x235ea56ce97e8c5f8fd46785936094972e87695e936c3698e7c32ca48d1909b0",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0x235ea56ce97e8c5f8fd46785936094972e87695e936c3698e7c32ca48d1909b0"
+      }
+    },
+    "payouts": [
+      {
+        "to": "0xDecb1a9583C91FEF244DcF702842C0015Cf37ed6",
+        "usdt": "1",
+        "cngn": "1442.568571",
+        "hash": "0x235ea56ce97e8c5f8fd46785936094972e87695e936c3698e7c32ca48d1909b0",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0x235ea56ce97e8c5f8fd46785936094972e87695e936c3698e7c32ca48d1909b0"
+      }
+    ],
+    "note": "Paid through the pay page by an outside builder (Finney, ProofPay). Only the payout hash came from the CSV receipt. Funding of the payer's wallet is being confirmed."
   }
 ]
