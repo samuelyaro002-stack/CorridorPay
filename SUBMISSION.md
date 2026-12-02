@@ -1,6 +1,6 @@
 # CorridorPay: submission text
 
-Repo: https://github.com/samuelyaro002-stack/CorridorPay · Demo: https://samuelyaro002-stack.github.io/CorridorPay/ · Desk: https://corridorpay-desk.onrender.com · Video: https://youtu.be/Xz0cueUHpv8
+Repo: https://github.com/samuelyaro002-stack/CorridorPay · Demo: https://samuelyaro002-stack.github.io/CorridorPay/ · Desk: https://corridorpay-desk.onrender.com · Video: https://youtu.be/Xz0cueUHpv8 · X post: https://x.com/Future_heis/status/2128056157629513811
 
 ## One-liner
 CorridorPay lets a Web3 team pay its African moderators and ambassadors in cNGN: connect a wallet, list who to pay, one USD₮ to cNGN swap on Textile FX, each person gets their share.
