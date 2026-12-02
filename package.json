@@ -18,7 +18,8 @@
     "ask": "node scripts/ask-desk.mjs",
     "test": "node --test",
     "check-self": "node scripts/check-self.mjs",
-    "build:web": "esbuild web/pay.mjs --bundle --format=esm --minify --platform=browser --target=es2020 --outfile=docs/pay.js"
+    "build:web": "esbuild web/pay.mjs --bundle --format=esm --minify --platform=browser --target=es2020 --outfile=docs/pay.js",
+    "test:e2e": "node scripts/e2e-pay.mjs"
   },
   "dependencies": {
     "@celo/attribution-tags": "^0.5.0",

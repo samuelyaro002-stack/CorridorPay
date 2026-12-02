@@ -1,9 +1,18 @@
 {
   "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
   "name": "CorridorPay",
-  "description": "An agent that helps Web3 teams pay community moderators and ambassadors in Africa in local stablecoins (cNGN) on Celo: USD₮ in, converted on Textile FX, paid out to contributor wallets. Under development for the Agents Open for Business hackathon.",
-  "services": [],
-  "x402Support": false,
-  "active": false,
+  "description": "CorridorPay pays Web3 teams' African moderators and ambassadors in cNGN on Celo: USD₮ in, one swap on Textile FX, each contributor paid their share. The desk (HTTP API) serves agents backed by a Self-verified human, charges a 0.02 USD₮ x402 fee, and caps spending per human. It runs in quotes-only mode unless a payout is being run.",
+  "services": [
+    {
+      "name": "web",
+      "endpoint": "https://samuelyaro002-stack.github.io/CorridorPay/"
+    },
+    {
+      "name": "desk",
+      "endpoint": "https://corridorpay-desk.onrender.com/api/payout"
+    }
+  ],
+  "x402Support": true,
+  "active": true,
   "supportedTrust": []
 }

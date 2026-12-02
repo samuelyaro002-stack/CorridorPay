@@ -4,7 +4,20 @@ An agent that helps Web3 teams pay community moderators and ambassadors in Afric
 Built for the Celo "Agents Open for Business" hackathon (code written from 20 Nov 2026).
 
 **Live demo:** https://samuelyaro002-stack.github.io/CorridorPay/ (payout receipts, wallet, identity)
-**Tests:** `npm test`
+**Tests:** `npm test` (offline, 40 tests, includes the live payout path with a mocked chain and Textile) and `npm run test:e2e` (browser test of the pay page with a simulated wallet)
+
+## Who it is for and what it saves
+Web3 teams that pay moderators and ambassadors in Africa. Before: one dollar transfer per person, then each person converts to naira by hand. Now: one swap and every person paid their cNGN share in about a minute, with a receipt. The builder (a Web3 growth strategist in Kaduna) runs this job; named users: Emmanuel (PR group admin) and the contributors paid, see `receipts/payouts.json`.
+
+## Reproduce the core flow
+```
+git clone https://github.com/samuelyaro002-stack/CorridorPay && cd CorridorPay
+npm install
+npm test                      # offline checks
+npm run preview -- --to 0xRecipient --usdt 1     # real Textile quote, nothing sent
+npm run payout -- --to 0xRecipient --usdt 1      # real approve, swap, transfer on Celo (needs a .env, see .env.example: AGENT_PRIVATE_KEY, EXPECTED_WALLET, BUILDER_CODE; plus USD₮ and CELO)
+```
+Or open the pay page, connect a wallet, and pay one person or several. Which path is the core: the **pay page** is the batch path (one swap, many recipients, the payer signs everything). The **desk** is the agent path (one recipient per call, spending capped per Self-verified human).
 
 Status: in development. Entry wallet `0x1613E23AD93b7dD91AB23812ce29Ba97547a2341`, attribution tag `celo_046f6be4dc48`.
 
@@ -22,7 +35,7 @@ License: Apache-2.0
 
 Notes from the Textile docs (fx-docs.textilecredit.com), used to design the payout flow:
 
-- Keyless firm quotes work with a one-time `takerProof` (EIP-712 `TakerControl`, valid ~12h). `includeAttribution` is partner-key only, so we append our own attribution tag to `transactions.swap.data` ourselves.
+- Keyless firm quotes work with a one-time `takerProof` (EIP-712 `TakerControl`, valid ~12h). `includeAttribution` is partner-key only, so we add the tag ourselves: every wallet client is extended with `withAttribution(code)` from `@celo/attribution-tags`, which appends the ERC-8021 suffix to the end of the calldata of each transaction we send (approval, swap and transfer). `verifyTx` then reads the tag back from the chain.
 - The swap pays the `taker` wallet. There is no recipient field, so a payout is: approve USDT, swap USDT to cNGN, then transfer cNGN to the contributor. Every one of those transactions carries the tag.
 - Tokens: USDT `0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e`, cNGN `0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f`.
 - Taker fee on Celo is 2 bps. Keyless limits: 60 requests per minute and 4 outstanding quotes per IP.
