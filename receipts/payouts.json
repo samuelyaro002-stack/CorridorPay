@@ -38,7 +38,7 @@
     "tag": "celo_046f6be4dc48",
     "usdtSpent": "4.000000",
     "cngnPaid": "5760.669811",
-    "note": "Second payout, and the first through the live desk: a Self-verified agent (ID 233) called the desk, paid a 0.02 USD₮ x402 fee, and the desk ran approve, Textile FX swap, and transfer. Builder-funded (USD₮ and gas from the builder's own wallets, no sponsored gas). Paid to Emmanuel, PR group admin, whom the builder owed for PR work in his group; he consented to be named publicly and confirmed the wallet and receipt. Tagged status as printed by the desk's onchain tag check.",
+    "note": "Second payout, and the first through the live desk: a Self-verified agent (ID 233) called the desk, paid a 0.02 USD₮ x402 fee, and the desk ran approve, Textile FX swap, and transfer. Builder-funded (USD₮ and gas from the builder's own wallets, no sponsored gas). Paid to Emmanuel, PR group admin, whom the builder owed for PR work in his group; he consented to be named publicly and confirmed the wallet and receipt. Tagged status as printed by the desk's onchain tag check. The 0.02 USD₮ x402 fee transfer is linked as x402Fee.",
     "tx": {
       "approval": {
         "hash": "0xa3d5cfd2ded3433c8d54b9fea2602a050d89258c1821107988345614681c6da5",
@@ -54,7 +54,17 @@
         "hash": "0x41cf2dcd1aecf4eac4c5119cf4e50e3a7f738ef989573ccb62f96c057817788f",
         "tagged": true,
         "celoscan": "https://celoscan.io/tx/0x41cf2dcd1aecf4eac4c5119cf4e50e3a7f738ef989573ccb62f96c057817788f"
+      },
+      "x402Fee": {
+        "hash": "0x2d531cb34bc92f4312b53e770f5344e2aab1811407243728fc00ae52bce314d8",
+        "celoscan": "https://celoscan.io/tx/0x2d531cb34bc92f4312b53e770f5344e2aab1811407243728fc00ae52bce314d8"
       }
+    },
+    "x402Fee": {
+      "hash": "0x2d531cb34bc92f4312b53e770f5344e2aab1811407243728fc00ae52bce314d8",
+      "amount": "0.02",
+      "token": "USDT",
+      "celoscan": "https://celoscan.io/tx/0x2d531cb34bc92f4312b53e770f5344e2aab1811407243728fc00ae52bce314d8"
     }
   },
   {
