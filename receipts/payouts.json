@@ -231,6 +231,9 @@
         "celoscan": "https://celoscan.io/tx/0x235ea56ce97e8c5f8fd46785936094972e87695e936c3698e7c32ca48d1909b0"
       }
     ],
-    "note": "Paid through the pay page by an outside builder (Finney, ProofPay). Only the payout hash came from the CSV receipt. Funding of the payer's wallet is being confirmed."
+    "note": "Paid through the pay page by an outside builder who asked not to be named, to a friend's wallet. Only the payout hash came from the CSV receipt.",
+    "outsidePayer": true,
+    "payerLabel": "An outside builder (asked to stay unnamed)",
+    "fundingNote": "USD₮ was the payer's own. Gas was sent to the payer by a builder friend of his, not by the CorridorPay team. Paid to a friend's wallet."
   }
 ]
