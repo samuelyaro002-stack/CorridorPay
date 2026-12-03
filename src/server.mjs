@@ -13,6 +13,8 @@ import { createExecutor } from "./payout-runner.mjs";
 import { USDT } from "./payout-lib.mjs";
 import { normalizeKey } from "./key.mjs";
 import { ofacGate } from "./ofac.mjs";
+import { createStore } from "./store.mjs";
+import { createRecordVerifier } from "./records.mjs";
 
 const env = (k, d) => process.env[k] ?? d;
 const need = (k) => { const v = process.env[k]; if (!v) { console.error(`Missing ${k}`); process.exit(1); } return v; };
@@ -49,10 +51,12 @@ const routes = {
   },
 };
 
+const store = createStore({ url: env("UPSTASH_REDIS_REST_URL"), token: env("UPSTASH_REDIS_REST_TOKEN") });
+const recent = (await store.list().catch(() => [])).filter((r) => r.via === "desk").slice(-20); // desk payouts survive restarts
 const app = createDeskApp({
   auth: [verifier.auth(), ofacGate], // Self ID check, then the name-based sanctions gate
   payment: paymentMiddleware(routes, resourceServer),
-  executor, policy, deskWallet: account.address, tag: code, live,
+  executor, policy, deskWallet: account.address, tag: code, live, store, recent, verifyRecord: createRecordVerifier({ pub, tag: code }),
 });
 const port = Number(env("PORT", "8787"));
-app.listen(port, () => console.log(`CorridorPay desk on :${port} as ${account.address} (${live ? "LIVE" : "dry-run"})`));
+app.listen(port, () => console.log(`CorridorPay desk on :${port} as ${account.address} (${live ? "LIVE" : "dry-run"}, records ${store.persistent ? "in the database" : "in memory only"})`));

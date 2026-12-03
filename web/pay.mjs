@@ -12,7 +12,8 @@ import { parseBatch, splitShares } from "../src/batch.mjs";
 
 const TAG = "celo_046f6be4dc48";
 const TEXTILE = "https://api.textilecredit.com/v2";
-const RELAY = "https://corridorpay-desk.onrender.com/relay";
+const DESK = "https://corridorpay-desk.onrender.com";
+const RELAY = `${DESK}/relay`;
 const GUARD_OVER = 100_000_000n; // payments above 100 USD₮ need an extra confirmation
 const ERC20 = [
   { type: "function", name: "balanceOf", stateMutability: "view", inputs: [{ name: "a", type: "address" }], outputs: [{ type: "uint256" }] },
@@ -355,8 +356,32 @@ async function finish() {
   $("rJson").textContent = JSON.stringify(receipt, null, 2);
   $("receipt").hidden = false; $("resume").hidden = true;
   window.__lastReceipt = receipt;
+  window.__lastRecord = { swap: job.swap, ...(job.approval ? { approval: job.approval } : {}), payouts: job.lines.map((l) => l.hash) };
+  resetRecordButton();
   job.done = true; store.del(JOB_KEY);
   refreshBalances().catch(() => {});
+}
+
+/* ---------- optional: add the payment to the public record kept by the desk ---------- */
+const RECORDED_KEY = "corridorpay.recorded";
+function resetRecordButton() {
+  const swap = window.__lastRecord?.swap;
+  const done = swap && store.get(RECORDED_KEY, []).includes(swap);
+  $("recBtn").disabled = !!done; $("recBtn").textContent = done ? "Added to the public record" : "Add this payment to the public record";
+}
+async function addToRecord() {
+  const body = window.__lastRecord; if (!body) return;
+  $("recBtn").disabled = true; say("recMsg", "Checking the transactions on Celo. If the desk was asleep this can take up to a minute…");
+  try {
+    const r = await fetch(`${DESK}/api/records`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(90_000) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || `The desk answered with HTTP ${r.status}.`);
+    store.set(RECORDED_KEY, [...store.get(RECORDED_KEY, []), body.swap].slice(-50));
+    say("recMsg", j.added ? "Added. It will show on the home page." : "This payment is already in the public record.");
+    resetRecordButton();
+  } catch (e) {
+    $("recBtn").disabled = false; say("recMsg", `Could not add it: ${e.message || "the desk did not answer."} You can try again.`);
+  }
 }
 
 function downloadCsv() {
@@ -409,5 +434,6 @@ $("guardCheck").addEventListener("change", updatePay);
 $("csv").addEventListener("change", async (e) => { const f = e.target.files?.[0]; if (f) { $("batchText").value = await f.text(); say("formMsg", ""); } });
 $("copy").addEventListener("click", () => navigator.clipboard?.writeText($("rJson").textContent).then(() => { $("copy").textContent = "Copied"; }).catch(() => {}));
 $("csvOut").addEventListener("click", downloadCsv);
+$("recBtn").addEventListener("click", addToRecord);
 window.addEventListener("pagehide", () => { cancelQuote(); });
 window.__corridorpay = { ready: true };

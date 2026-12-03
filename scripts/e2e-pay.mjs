@@ -76,6 +76,7 @@ async function scenario(name, { blockDirect = false, rejectSwap = false, extraIn
   const calls = []; page.on("pageerror", (e) => calls.push("PAGEERROR " + e.message));
   await page.addInitScript(`window.__rejectSwapOnce=${rejectSwap};` + init + walletMock + extraInit);
   await page.route("https://api.textilecredit.com/**", (r) => { calls.push("direct " + r.request().url()); return blockDirect ? r.abort() : r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rfqBody(Date.now() + 60000)) }); });
+  await page.route("https://corridorpay-desk.onrender.com/api/records", (r) => { calls.push("record " + r.request().postData()); return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ ok: true, added: true }) }); });
   await page.route("https://corridorpay-desk.onrender.com/relay/**", (r) => { calls.push("relay " + r.request().url()); return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(rfqBody(Date.now() + 60000)) }); });
   await page.goto(url);
   console.log(`\n== ${name}`);
@@ -102,6 +103,12 @@ await scenario("happy path", {}, async (p, calls) => {
   const r = JSON.parse(await p.textContent("#rJson"));
   ok(r.recipient === TO && r.via === "web" && Object.keys(r.tx).join() === "approval,swap,payout" && Object.values(r.tx).every((x) => x.tagged), "receipt JSON is complete");
   ok(!calls.some((c) => c.startsWith("PAGEERROR")), "no page errors");
+  ok(!calls.some((c) => c.startsWith("record ")), "nothing is sent to the public record unless the payer clicks");
+  await p.click("#recBtn");
+  await p.waitForFunction(() => document.getElementById("recMsg").textContent.startsWith("Added"));
+  const sentBody = JSON.parse(calls.find((c) => c.startsWith("record ")).slice(7));
+  ok(/^0x[0-9a-f]{64}$/i.test(sentBody.swap) && sentBody.payouts.length === 1 && Object.keys(sentBody).sort().join() === "approval,payouts,swap", "only the transaction hashes are sent");
+  ok(await p.isDisabled("#recBtn"), "the button is disabled once the payment is recorded");
 });
 
 await scenario("Textile blocked by CORS -> desk relay fallback", { blockDirect: true }, async (p, calls) => {

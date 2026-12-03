@@ -10,10 +10,12 @@
 import express from "express";
 import { validatePayout } from "./payout-lib.mjs";
 import { mountRelay } from "./relay.mjs";
+import { memoryStore } from "./store.mjs";
 
-export function createDeskApp({ auth, payment, executor, policy, deskWallet, tag, live = false, recent = [], relayFetch = fetch }) {
+export function createDeskApp({ auth, payment, executor, policy, deskWallet, tag, live = false, recent = [], relayFetch = fetch, store = memoryStore(), verifyRecord = null }) {
   const app = express();
   app.disable("x-powered-by");
+  app.set("trust proxy", 1); // behind Render's proxy, so rate limits see the real client address
   // The public status endpoints are read-only, so the demo page on GitHub Pages may read them.
   app.use((req, res, next) => { if (req.method === "GET") res.set("Access-Control-Allow-Origin", "*"); next(); });
   app.use(express.json({ limit: "4kb", verify: (req, _res, buf) => { req.rawBody = buf.toString("utf8"); } }));
@@ -38,6 +40,30 @@ export function createDeskApp({ auth, payment, executor, policy, deskWallet, tag
   app.get("/health", (_req, res) => res.json({ ok: true, mode: live ? "live" : "dry-run" }));
   app.get("/api/receipts", (_req, res) => res.json(recent.slice(-20)));
 
+  // Public record of payments. The pay page can add its own payment, but only after it is checked against the chain.
+  app.get("/api/records", async (_req, res) => {
+    try { res.json(await store.list()); } catch { res.status(503).json({ error: "The record is not available right now." }); }
+  });
+  const recHits = new Map();
+  app.use("/api/records", (req, res, next) => {
+    res.set({ "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" });
+    next();
+  });
+  app.options("/api/records", (_req, res) => res.sendStatus(204));
+  app.post("/api/records", async (req, res) => {
+    if (!verifyRecord) return res.status(404).json({ error: "Adding to the record is not enabled here." });
+    const now = Date.now(), hits = (recHits.get(req.ip) ?? []).filter((t) => now - t < 60_000);
+    hits.push(now); recHits.set(req.ip, hits); if (recHits.size > 5000) recHits.clear();
+    if (hits.length > 10) return res.status(429).json({ error: "Too many requests. Wait a minute." });
+    try {
+      const rec = await verifyRecord(req.body);
+      const added = await store.add(rec.tx.swap.hash.toLowerCase(), rec);
+      res.json({ ok: true, added, record: rec });
+    } catch (e) {
+      res.status(e.status ?? 502).json({ error: e.status ? e.message : "Could not check the payment right now. Try again in a minute." });
+    }
+  });
+
   let busy = false;
   app.post("/api/payout", auth, payment, async (req, res) => {
     const agent = req.agent;
@@ -58,7 +84,9 @@ export function createDeskApp({ auth, payment, executor, policy, deskWallet, tag
       const result = await executor.run({ to: parsed.recipient, usdt, live });
       if (result.mode === "live") {
         policy.record(humanId, usdt);
-        recent.push({ at: new Date().toISOString(), caller: { agentId: String(agent.agentId), address: agent.address }, ...result });
+        const entry = { at: new Date().toISOString(), via: "desk", caller: { agentId: String(agent.agentId), address: agent.address }, ...result };
+        recent.push(entry);
+        if (result.tx?.swap?.hash) await store.add(result.tx.swap.hash.toLowerCase(), entry).catch((e) => console.error("record not saved:", e.message));
       }
       res.json({ ok: true, caller: { agentId: String(agent.agentId), address: agent.address }, ...result });
     } catch (e) {

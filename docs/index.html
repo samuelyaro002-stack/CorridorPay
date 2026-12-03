@@ -306,8 +306,20 @@ x-self-agent-* headers  (Self Agent ID)
     var sw = r.tx && r.tx.swap && safeUrl(r.tx.swap.celoscan);
     if (sw && sw !== "#") { var l = document.createElement("a"); l.href = sw; l.textContent = "See the swap on Celoscan"; foot.appendChild(l); }
   }
-  render(FALLBACK);
-  fetch(URL, { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : Promise.reject(); }).then(function(list){ if (Array.isArray(list) && list.length) render(list); }).catch(function(){});
+  // Receipts in the repo (curated, with labels) plus payments added to the desk's public record. The repo wins on a repeat.
+  var baseList = FALLBACK;
+  function swapKey(r){ var u = r && r.tx && r.tx.swap && r.tx.swap.celoscan; return u ? String(u).slice(-64).toLowerCase() : ""; }
+  function merged(extra){
+    var seen = {}; baseList.forEach(function(r){ var k = swapKey(r); if (k) seen[k] = 1; });
+    var add = (extra || []).filter(function(r){ var k = swapKey(r); return r && r.tx && !(k && seen[k]); });
+    return baseList.concat(add).sort(function(a, b){ return (Date.parse(a.at) || 0) - (Date.parse(b.at) || 0); });
+  }
+  render(baseList);
+  var recordsCtl = new AbortController(); setTimeout(function(){ recordsCtl.abort(); }, 70000);
+  fetch(URL, { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : Promise.reject(); }).then(function(list){ if (Array.isArray(list) && list.length) { baseList = list; render(baseList); } }).catch(function(){})
+    .then(function(){ return fetch("https://corridorpay-desk.onrender.com/api/records", { signal: recordsCtl.signal }); })
+    .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+    .then(function(extra){ if (Array.isArray(extra) && extra.length) render(merged(extra)); }).catch(function(){});
 
   // Live desk status. The page works without it.
   var DESK_URL = "https://corridorpay-desk.onrender.com";
