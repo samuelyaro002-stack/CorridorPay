@@ -189,6 +189,16 @@
     "usdtSpent": "2",
     "cngnPaid": "2894.134589",
     "tx": {
+      "approval": {
+        "hash": "0x330899a6a2379ccaffcc6a6b8dc41c0d3ed49ba22763ca354c854cd64e9f7edf",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0x330899a6a2379ccaffcc6a6b8dc41c0d3ed49ba22763ca354c854cd64e9f7edf"
+      },
+      "swap": {
+        "hash": "0xd11a9c593cca5a03088b6329234477b74fbf58bf32adaa8982d153944c2f5f72",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0xd11a9c593cca5a03088b6329234477b74fbf58bf32adaa8982d153944c2f5f72"
+      },
       "payout": {
         "hash": "0xb823d98603f9ff79550eac2f650828f972f9753e0b0b3a7a52d6c171e01edf61",
         "tagged": true,
@@ -205,7 +215,8 @@
         "celoscan": "https://celoscan.io/tx/0xb823d98603f9ff79550eac2f650828f972f9753e0b0b3a7a52d6c171e01edf61"
       }
     ],
-    "note": "Builder test made while recording the demo video. Only the payout hash came from the CSV receipt."
+    "note": "Builder test made while recording the demo video, from the entry wallet to the builder's other wallet. Approval, swap and payout hashes from Celoscan.",
+    "payer": "0x1613E23AD93b7dD91AB23812ce29Ba97547a2341"
   },
   {
     "at": "2026-12-02",
@@ -215,6 +226,16 @@
     "usdtSpent": "1",
     "cngnPaid": "1442.568571",
     "tx": {
+      "approval": {
+        "hash": "0xdcbb10a4e25740ed87d6f3e6452bc25231f2426cb09a9a769716d24d5dde6689",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0xdcbb10a4e25740ed87d6f3e6452bc25231f2426cb09a9a769716d24d5dde6689"
+      },
+      "swap": {
+        "hash": "0x0210f1ec23aaeceede29f6479cb8445530fa830be0c4cfaf583b88874355318e",
+        "tagged": true,
+        "celoscan": "https://celoscan.io/tx/0x0210f1ec23aaeceede29f6479cb8445530fa830be0c4cfaf583b88874355318e"
+      },
       "payout": {
         "hash": "0x235ea56ce97e8c5f8fd46785936094972e87695e936c3698e7c32ca48d1909b0",
         "tagged": true,
@@ -231,7 +252,7 @@
         "celoscan": "https://celoscan.io/tx/0x235ea56ce97e8c5f8fd46785936094972e87695e936c3698e7c32ca48d1909b0"
       }
     ],
-    "note": "Paid through the pay page by an outside builder who asked not to be named, to a friend's wallet. Only the payout hash came from the CSV receipt.",
+    "note": "Paid through the pay page by an outside builder who asked not to be named, to a friend's wallet. Approval, swap and payout hashes from Celoscan.",
     "outsidePayer": true,
     "payerLabel": "An outside builder (asked to stay unnamed)",
     "fundingNote": "USD₮ was the payer's own. Gas was sent to the payer by a builder friend of his, not by the CorridorPay team. Paid to a friend's wallet."
